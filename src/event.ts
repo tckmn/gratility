@@ -1,7 +1,6 @@
 import * as Tool from './tools/tool.js';
 import * as Gratility from './gratility.js';
 
-export const onmove: Array<(x: number, y: number) => void> = [];
 export const keyeater: { ref: ((e: KeyboardEvent) => void) | undefined } = { ref: undefined };
 
 export function initialize(gf: Gratility.Frontend, gb: Gratility.Backend, svg: SVGElement, page: HTMLElement): () => void {
@@ -24,7 +23,7 @@ export function initialize(gf: Gratility.Frontend, gb: Gratility.Backend, svg: S
         if (gf.menu.isOpen()) return;
         upd(e);
         for (const t of activeTools) t.onmove(lastX, lastY, gb);
-        for (const f of onmove) f(lastX, lastY);
+        gb.stamp.onmove(lastX, lastY);
     });
 
     svg.addEventListener('pointerdown', e => {

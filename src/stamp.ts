@@ -121,13 +121,7 @@ export class StampManager {
     public readonly stamps = new Array<Stamp>();
     private stamppos: number = 0;
 
-    public constructor(private image: Image) {
-        // TODO this definitely belongs somewhere else
-        Event.onmove.push((x, y) => {
-            // if (stamppos === -1) return;
-            this.image.stamps.setAttribute('transform', `translate(${Measure.round(x, Measure.CELL)} ${Measure.round(y, Measure.CELL)})`);
-        });
-    }
+    public constructor(private image: Image) {}
 
     public add(cells: Array<Data.Item>) {
         if (cells.length === 0) return;
@@ -161,6 +155,10 @@ export class StampManager {
     public deselect() {
         this.stamppos = this.stamps.length;
         this.image.stamps.replaceChildren();
+    }
+
+    public onmove(x: number, y: number) {
+        this.image.stamps.setAttribute('transform', `translate(${Measure.round(x, Measure.CELL)} ${Measure.round(y, Measure.CELL)})`);
     }
 
 }
