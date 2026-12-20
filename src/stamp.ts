@@ -1,6 +1,5 @@
 import * as Draw from './draw.js';
 import * as Data from './data.js';
-import * as Event from './event.js';
 import * as Measure from './measure.js';
 import Image from './image.js';
 

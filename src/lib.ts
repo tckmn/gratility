@@ -1,12 +1,11 @@
-import * as Event from './event.js';
 import * as Stamp from './stamp.js';
 import * as Data from './data.js';
 import * as Draw from './draw.js';
-import * as Toolbox from './toolbox.js';
 import ViewManager from './view.js';
 import Image from './image.js';
 import * as Gratility from './gratility.js';
 import * as Measure from './measure.js';
+import * as Dispatch from './dispatch.js';
 
 
 Draw.initialize(document);
@@ -21,7 +20,7 @@ export function create(maxw: number, maxh: number, initStamp: string, tools: str
     const backend = new Gratility.Backend(image, data, stamp, view);
     const frontend = new Gratility.Frontend(backend, undefined, tools, [], [], []);
 
-    const cleanup = Event.initialize(frontend, backend, svg, document.body);
+    const dispatch = new Dispatch.Dispatch(frontend, backend, svg, document.body);
 
     const s = Stamp.render(Data.deserializeStamp(new Uint8Array(atob(initStamp).split('').map(c => c.charCodeAt(0)))));
 
@@ -50,7 +49,7 @@ export function create(maxw: number, maxh: number, initStamp: string, tools: str
     svg.style.userSelect = 'none';
 
     return {
-        svg, cleanup,
+        svg, cleanup: () => dispatch.cleanup(),
         set: (newStamp: string, offset: [number, number] | undefined = undefined) => {
             data.clear();
             const s = Stamp.render(Data.deserializeStamp(new Uint8Array(atob(newStamp).split('').map(c => c.charCodeAt(0)))));

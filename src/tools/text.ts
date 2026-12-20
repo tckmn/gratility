@@ -3,7 +3,7 @@ import * as Gratility from '../gratility.js';
 import * as Draw from '../draw.js';
 import * as Data from '../data.js';
 import * as Measure from '../measure.js';
-import * as Event from '../event.js';
+import * as Dispatch from '../dispatch.js';
 
 export default class TextTool extends Tool.DragTool {
 
@@ -22,13 +22,13 @@ export default class TextTool extends Tool.DragTool {
     private tiles: Map<number, Data.TextTile>;
     protected tile: Data.TextTile;
 
-    public ondown(x: number, y: number, g: Gratility.Backend) {
+    public ondown(x: number, y: number, g: Gratility.Backend, d: Dispatch.Extra) {
         const [cx, cy] = Measure.atlocs(x, y, this.spec.locs);
         const pos = Measure.atpos(x, y, cx, cy, this.posmask);
         this.tile = this.tiles.get(pos)!;
         if (this.preset !== '') {
             this.drag(true, Data.encode(cx, cy), g);
-        } else if (Event.keyeater.ref === undefined) {
+        } else if (d.keyeater.ref === undefined) {
             this.n = Data.encode(cx, cy);
             // TODO some of this goes somewhere else
             // TODO this is wrong now also
@@ -38,17 +38,17 @@ export default class TextTool extends Tool.DragTool {
                 stroke: '#f88',
                 strokeWidth: Measure.HALFCELL/5
             });
-            Event.keyeater.ref = this.onkey(g).bind(this);
+            d.keyeater.ref = this.onkey(g, d).bind(this);
         }
     }
 
-    private onkey(g: Gratility.Backend) {
+    private onkey(g: Gratility.Backend, d: Dispatch.Extra) {
         return (e: KeyboardEvent) => {
             const pre = g.data.halfcells.get(this.n)?.get(this.tile.spec.layer(Data.Layer_TEXT_BASE) as Data.Layer_TEXT); // TODO a bit odd
             const spec = pre === undefined ? this.tile.spec : pre.spec;
             const text = pre === undefined ? '' : pre.val;
             if (e.key === 'Enter' || e.key === 'Escape') {
-                this.deselect();
+                this.deselect(d);
             } else if (e.key === 'Backspace') {
                 g.data.add(new Data.Change(this.n, pre, text.length === 1 ? undefined : new Data.TextTile(text.slice(0, text.length-1), spec)));
             } else if (e.key.length === 1) {
@@ -57,8 +57,8 @@ export default class TextTool extends Tool.DragTool {
         };
     }
 
-    private deselect() {
-        Event.keyeater.ref = undefined;
+    private deselect(d: Dispatch.Extra) {
+        d.keyeater.ref = undefined;
         if (this.elt !== undefined) this.elt.parentNode!.removeChild(this.elt);
     }
 

@@ -1,3 +1,4 @@
+import * as Dispatch from '../dispatch.js';
 import * as Gratility from '../gratility.js';
 import * as Data from '../data.js';
 import * as Draw from '../draw.js';
@@ -7,7 +8,7 @@ import * as Toolbox from '../toolbox.js';
 export abstract class Tool {
     abstract readonly repeat: boolean;
     icon(): SVGElement | void {}
-    ondown(x: number, y: number, g: Gratility.Backend, b: Toolbox.Toolbox): void {}
+    ondown(x: number, y: number, g: Gratility.Backend, d: Dispatch.Extra): void {}
     onmove(x: number, y: number, g: Gratility.Backend): void {}
     onup(g: Gratility.Backend): boolean | void {}
     onclick(g: Gratility.Backend): boolean { return false; }

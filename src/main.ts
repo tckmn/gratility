@@ -1,4 +1,4 @@
-import * as Event from './event.js';
+import * as Dispatch from './dispatch.js';
 import * as Stamp from './stamp.js';
 import * as Data from './data.js';
 import * as Draw from './draw.js';
@@ -26,7 +26,7 @@ const frontend = new Gratility.Frontend(backend,
     Array.from(document.getElementById('menupopups')!.children) as Array<HTMLElement>,
     Array.from(document.getElementsByClassName('menustate')) as Array<HTMLElement>);
 
-Event.initialize(frontend, backend, svg, document.body);
+new Dispatch.Dispatch(frontend, backend, svg, document.body);
 
 // TODO better
 image.grid(-500, 500, -500, 500);

@@ -1,4 +1,4 @@
-// TODO this is absolutely an extremely temporary bandaid lol
+// TODO obviously this is really ugly but it will probably stay lol
 let doc: HTMLDocument;
 export function initialize(document: HTMLDocument) { doc = document; }
 
