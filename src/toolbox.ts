@@ -441,6 +441,10 @@ export class Toolboxbox {
             const subtools = param.subtool('subtools', this);
             return () => subtools.val.length ? new Tools.MultiTool(subtools.val.map(s => this.toolMenu.parse(s))) : (Courier.alert('add at least one subtool'), undefined);
         }, 'natwidth'));
+        group.append(tm.item('fallback', 'Fallback', (param) => {
+            const subtools = param.subtool('subtools', this);
+            return () => subtools.val.length ? new Tools.FallbackTool(subtools.val.map(s => this.toolMenu.parse(s))) : (Courier.alert('add at least one subtool'), undefined);
+        }, 'natwidth'));
         group.append(tm.item('bind', 'Bind', (param) => {
             const name = param.text('toolbox');
             const binding = param.binding('binding');
