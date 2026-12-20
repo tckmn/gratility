@@ -6,10 +6,16 @@ import * as Toolbox from './toolbox.js';
 import MenuManager from './menu.js';
 
 export class Backend {
-    public constructor(public image: Image,
-                       public data: Data.DataManager,
-                       public stamp: Stamp.StampManager,
-                       public view: ViewManager) {}
+    public image: Image;
+    public data: Data.DataManager;
+    public stamp: Stamp.StampManager;
+    public view: ViewManager;
+    public constructor(svg: SVGElement) {
+        this.image = new Image(svg);
+        this.data = new Data.DataManager(this.image);
+        this.stamp = new Stamp.StampManager(this.image);
+        this.view = new ViewManager(this.image);
+    }
 }
 
 export class Frontend {
