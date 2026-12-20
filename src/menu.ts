@@ -247,6 +247,7 @@ export default class MenuManager {
     private stack: Array<MenuEvent> = [];
 
     public isOpen(): boolean { return this.activeMenu !== undefined || this.contextMenu !== undefined; }
+    public currentPage(): number { return this.activeMenu === undefined ? -1 : this.activeMenu.popup.querySelectorAll('.page').length - 1; }
 
     public open(mname: string): Menu | undefined {
         if (this.activeMenu !== undefined) return;
@@ -262,9 +263,10 @@ export default class MenuManager {
         if (this.activeMenu !== undefined) {
             const menu = this.activeMenu;
             const pages = menu.popup.querySelectorAll('.page');
-            if (pages.length > 1) pages[0].remove();
+            if (pages.length > 1) this.pop(pages[0]);
             else {
-                this.activeMenu.close();
+                if (menu.popup.classList.contains('nobase')) this.pop(pages[0]);
+                menu.close();
                 this.activeMenu = undefined;
                 this.menuevent(menu, 'close');
             }
@@ -411,7 +413,7 @@ export default class MenuManager {
         return [tparam, tool];
     }
 
-    public push<T>(btnText: string, fn: (_: HTMLElement) => T, cb: (ret: T, cont: HTMLElement) => boolean): T | undefined {
+    public push<T>(btnText: string, fn: (page: HTMLElement, cont: HTMLElement) => T, cb: (ret: T, cont: HTMLElement) => boolean): T | undefined {
         const menu = this.activeMenu;
         if (menu === undefined) return;
 
@@ -421,16 +423,25 @@ export default class MenuManager {
 
         const cont = document.createElement('div');
         page.append(cont);
-        const ret = fn(cont);
+        const ret = fn(page, cont);
 
         const btn = document.createElement('button');
         btn.textContent = btnText;
         btn.addEventListener('click', e => {
-            if (cb(ret, cont)) page.remove();
+            if (cb(ret, cont)) {
+                // this logic is a little tricky, be warned
+                if (menu.popup.classList.contains('nobase') && this.currentPage() === 0) this.close();
+                else this.pop(page);
+            }
         });
         page.append(btn);
 
         return ret;
+    }
+
+    private pop(page: Element) {
+        page.dispatchEvent(new CustomEvent('pageclose'));
+        page.remove();
     }
 
     private readonly menus: Map<string, Menu> = new Map();

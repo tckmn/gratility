@@ -4,15 +4,24 @@ import * as Gratility from './gratility.js';
 
 export type Extra = {
     keyeater: { ref: ((e: KeyboardEvent) => void) | undefined },
-    toolbox: Toolbox.Toolbox
+    toolbox: Toolbox.Toolbox,
+    frontend: Gratility.Frontend
 };
 
 export class Dispatch {
 
-    public readonly keyeater: { ref: ((e: KeyboardEvent) => void) | undefined } = { ref: undefined };
+    private readonly keyeater: { ref: ((e: KeyboardEvent) => void) | undefined } = { ref: undefined };
     public readonly cleanup: () => void;
 
-    constructor(gf: Gratility.Frontend, gb: Gratility.Backend, svg: SVGElement, page: HTMLElement) {
+    private isDisabled(): boolean {
+        return this.subgridIdx === undefined ? this.gf.menu.isOpen() : this.subgridIdx !== this.gf.menu.currentPage();
+    }
+
+    constructor(private gf: Gratility.Frontend,
+                gb: Gratility.Backend,
+                svg: SVGElement,
+                page: HTMLElement,
+                private subgridIdx: number | undefined = undefined) {
 
         const activeTools = new Set<Tool.Tool>();
 
@@ -29,23 +38,23 @@ export class Dispatch {
         svg.addEventListener('contextmenu', e => e.preventDefault());
 
         svg.addEventListener('pointermove', e => {
-            if (gf.menu.isOpen()) return;
+            if (this.isDisabled()) return;
             upd(e);
             for (const t of activeTools) t.onmove(lastX, lastY, gb);
             gb.stamp.onmove(lastX, lastY);
         });
 
         svg.addEventListener('pointerdown', e => {
-            if (gf.menu.isOpen()) return;
+            if (this.isDisabled()) return;
             upd(e);
             const t = gf.toolbox.mouseTools.get(e.button);
             if (t === undefined) return;
-            t[1].ondown(lastX, lastY, gb, { keyeater: this.keyeater, toolbox: t[0] });
+            t[1].ondown(lastX, lastY, gb, { keyeater: this.keyeater, toolbox: t[0], frontend: gf });
             activeTools.add(t[1]);
         });
 
         svg.addEventListener('pointerup', e => {
-            if (gf.menu.isOpen()) return;
+            if (this.isDisabled()) return;
             const t = gf.toolbox.mouseTools.get(e.button);
             if (t === undefined) return;
             t[1].onup(gb);
@@ -58,8 +67,10 @@ export class Dispatch {
         });
 
         const kd = (e: KeyboardEvent) => {
-            if (gf.menu.isOpen()) {
-                if (e.key === 'Escape') { gf.menu.close(); gf.menu.closeContextMenu(); }
+            if (this.isDisabled()) {
+                if (this.subgridIdx === undefined && e.key === 'Escape') {
+                    gf.menu.close(); gf.menu.closeContextMenu();
+                }
                 return;
             }
             if (this.keyeater.ref !== undefined) {
@@ -69,13 +80,13 @@ export class Dispatch {
             const t = gf.toolbox.keyTools.get(e.key);
             if (t === undefined) return;
             if (e.repeat && !t[1].repeat) return;
-            t[1].ondown(lastX, lastY, gb, { keyeater: this.keyeater, toolbox: t[0] });
+            t[1].ondown(lastX, lastY, gb, { keyeater: this.keyeater, toolbox: t[0], frontend: gf });
             activeTools.add(t[1]);
         };
         page.addEventListener('keydown', kd);
 
         const ku = (e: KeyboardEvent) => {
-            if (gf.menu.isOpen()) return;
+            if (this.isDisabled()) return;
             const t = gf.toolbox.keyTools.get(e.key);
             if (t === undefined) return;
             t[1].onup(gb);
@@ -84,10 +95,10 @@ export class Dispatch {
         page.addEventListener('keyup', ku);
 
         const wh = (e: WheelEvent) => {
-            if (gf.menu.isOpen()) return;
+            if (this.isDisabled()) return;
             const t = gf.toolbox.wheelTools.get(e.deltaY < 0);
             if (t === undefined) return;
-            t[1].ondown(lastX, lastY, gb, { keyeater: this.keyeater, toolbox: t[0] });
+            t[1].ondown(lastX, lastY, gb, { keyeater: this.keyeater, toolbox: t[0], frontend: gf });
             t[1].onup(gb);
         };
         page.addEventListener('wheel', wh);

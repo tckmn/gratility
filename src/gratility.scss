@@ -380,6 +380,15 @@ div.actions {
     }
 }
 
+div.subgrid {
+    display: flex;
+
+    > svg {
+        width: 100%;
+        flex: 1;
+    }
+}
+
 div.filelist {
     > div {
         padding: 1px 8px;

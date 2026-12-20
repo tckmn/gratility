@@ -4,7 +4,7 @@ export function initialize(document: HTMLDocument) { doc = document; }
 
 const svgNS = 'http://www.w3.org/2000/svg';
 
-export function draw(parent: SVGElement | undefined, tagname: string, attrs: object = {}): SVGElement {
+export function draw(parent: Element | undefined, tagname: string, attrs: object = {}): SVGElement {
     const elt = doc.createElementNS(svgNS, tagname);
     for (let [k, v] of Object.entries(attrs)) {
         if (k === 'children') {
@@ -19,7 +19,7 @@ export function draw(parent: SVGElement | undefined, tagname: string, attrs: obj
     return elt;
 }
 
-export function poly(parent: SVGElement | undefined, sides: number, star: boolean, attrs: object = {}): SVGElement {
+export function poly(parent: Element | undefined, sides: number, star: boolean, attrs: object = {}): SVGElement {
     if (star) sides *= 2;
     const angleOffset = star || sides % 2 ? 0.25 : 1/sides/2;
     const yOffset = sides % 2 ? (1+Math.sin((Math.floor(sides/2)/sides+angleOffset)*2*Math.PI))/2 : 0;

@@ -345,7 +345,7 @@ export class Toolboxbox {
         const tm = new ToolMenu();
         let group;
 
-        group = Input.makeGroup(menuCont, 'drawing');
+        group = Input.makeGroup(menuCont, 'drawing (simple)');
 
         group.append(tm.item('surface', 'Surface', (param) => {
             const color = param.color('color');
@@ -400,6 +400,12 @@ export class Toolboxbox {
             const spec = Input.objectParam(param, Data.TextTile.paradigm);
             return () => spec.generate(spec => new Tools.TextTool(preset.val, spec));
         }, 'full'));
+
+        group = Input.makeGroup(menuCont, 'drawing (advanced)');
+        group.append(tm.item('subgrid', 'Subgrid', (param) => {
+            const padded = param.bool('padded');
+            return () => new Tools.SubgridTool(padded.val);
+        }, 'natwidth'));
 
         group = Input.makeGroup(menuCont, 'movement');
         group.append(tm.item('pan', 'Pan', () => () => new Tools.PanTool()));
@@ -460,12 +466,12 @@ export class Toolboxbox {
     }
 
     public queryTool(prevVal: string, cb: (tparam: string, tool: Tool.Tool) => void) {
-        const toolMenu = this.gf.menu.push('confirm subtool', (cont) => {
+        const toolMenu = this.gf.menu.push('confirm subtool', (page, cont) => {
             cont.classList.add('big');
             cont.classList.add('actions');
             return this.generateMenu(cont);
-        }, (tm, page) => {
-            const tool = this.gf.menu.getSelectedTool(tm, page);
+        }, (tm, cont) => {
+            const tool = this.gf.menu.getSelectedTool(tm, cont);
             if (tool === undefined) return false;
             cb(tool[0], tool[1]);
             return true;

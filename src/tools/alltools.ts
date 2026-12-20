@@ -10,6 +10,7 @@ export { default as PanTool       } from './pan.js';
 export { default as PasteTool     } from './paste.js';
 export { default as PolyTool      } from './poly.js';
 export { default as ShapeTool     } from './shape.js';
+export { default as SubgridTool   } from './subgrid.js';
 export { default as SurfaceTool   } from './surface.js';
 export { default as TextTool      } from './text.js';
 export { default as TransformTool } from './transform.js';
