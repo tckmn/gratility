@@ -4,6 +4,7 @@ import * as Dispatch from '../dispatch.js';
 import * as Draw from '../draw.js';
 import * as Data from '../data.js';
 import * as Measure from '../measure.js';
+import * as Stamp from '../stamp.js';
 
 class Subgrid {
     public g: Gratility.Backend;
@@ -32,13 +33,18 @@ export default class SubgridTool extends Tool.Tool {
             page.classList.add('big');
             cont.classList.add('big');
             cont.classList.add('subgrid');
+
             const subgrid = new Subgrid(d.frontend, cont);
-            page.addEventListener('pageclose', () => subgrid.dispatch.cleanup());
+            if (cell) Stamp.render(cell.contents).apply(subgrid.g.data, 0, 0, true);
+            page.addEventListener('pageclose', () => {
+                subgrid.dispatch.cleanup();
+                // TODO in principle SubgridTile could contain the prerendered SVG, think about whether it matters
+                g.data.add(new Data.Change(n, cell, new Data.SubgridTile(cell ? cell.padded : this.padded, subgrid.g.data.listcells())));
+            });
+
             return subgrid;
         }, (subgrid, cont) => {
-            // cleanup is always handled in pageclose
-            // TODO in principle SubgridTile could contain the prerendered SVG, think about whether it matters
-            g.data.add(new Data.Change(n, cell, new Data.SubgridTile(this.padded, subgrid.g.data.listcells())));
+            // everything is handled in pageclose so we do nothing here
             return true;
         });
     }
