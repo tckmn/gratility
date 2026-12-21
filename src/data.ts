@@ -663,7 +663,7 @@ export function deserializeStamp(arr: Uint8Array<ArrayBuffer>): Array<Item> {
 
 function deserializeSub(bs: BitStream, nbytes: number): Array<Item> {
     const stamp = new Array<Item>();
-    bs.markstart();
+    const mark = bs.markstart(nbytes);
 
     const version = readVersion(bs);
     if (version === undefined) return [];
@@ -672,14 +672,14 @@ function deserializeSub(bs: BitStream, nbytes: number): Array<Item> {
     // i don't think deserializeChanges should have anything similar
     if (version >= 2) {
         while (1) {
-            if (bs.markend(nbytes)) break;
+            if (bs.markend(mark)) break;
             const n = bs.read(N_BITS);
             const obj = bs.read(OBJ_BITS) as Obj;
             stamp.push(new Item(n, deserializefns[version][obj](bs)));
         }
     } else {
         while (1) {
-            if (bs.markend(nbytes)) break;
+            if (bs.markend(mark)) break;
             const n = bs.read(N_BITS);
             const obj = bs.read(OBJ_BITS) as Obj;
             if (version <= 1) bs.read(LAYER_BITS);

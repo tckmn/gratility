@@ -3,9 +3,6 @@ export default class BitStream {
     private bytepos: number = 0;
     private bitsleft: number = 8;
 
-    private markbytes: number = 0;
-    private markbits: number = 0;
-
     private constructor(private arr: Uint8Array<ArrayBuffer>) {}
 
     public static fromArr(arr: Uint8Array<ArrayBuffer>) { return new BitStream(arr); }
@@ -120,15 +117,15 @@ export default class BitStream {
 
     public inbounds(): boolean { return this.bytepos < this.arr.length; }
     public nbytes(): number { return this.arr.length; }
-    public markstart() { this.markbytes = this.bytepos; this.markbits = this.bitsleft; }
-    public markend(nbytes: number): boolean {
+    public markstart(nbytes: number): [number, number, number] { return [nbytes, this.bytepos, this.bitsleft]; }
+    public markend(mark: [number, number, number]): boolean {
         // since N_BITS=32 we don't have to worry about off by 1 :^)
         // (when deserializing subgrids we can start mid-byte)
-        if (this.bytepos - this.markbytes + 4 >= nbytes) {
+        if (this.bytepos - mark[1] + 4 >= mark[0]) {
             // need to advance to the byte boundary for subgrids
             // to be honest, idk why this || 8 is here
             // oh, i guess it's because of the +1 in cut()
-            this.read((((16 - this.markbits) - (8 - this.bitsleft)) % 8) || 8);
+            this.read((((16 - mark[2]) - (8 - this.bitsleft)) % 8) || 8);
             return true;
         }
         return false;
