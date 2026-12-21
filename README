@@ -23,3 +23,17 @@ steps to add a new tool:
 - add it to src/tools/alltools.ts
 - make a gui for it in Toolboxbox#generateMenu in src/toolbox.ts
 - optional: add a default bind in src/toolbox.ts
+
+steps to add a new tile:
+- add a new object type if necessary (you probably want to):
+    - add it to Obj in src/data.ts
+    - add it to the hardcoded carryover at the top of deserializefns (oops)
+- add a new layer if necessary (you probably want to):
+    - add it to Layer in src/data.ts
+    - map it to a physical layer Image#layer in src/image.ts
+      (make a new one if desired)
+- implement the class extending Tile
+    - see e.g. Shape for an example of tiles that can go on multiple layers
+    - add to the layer->tile mapping in type Halfcell if relevant
+- implement a deserialization function matching the Tile's serialize
+- add a tool that can make it (as above)

@@ -10,6 +10,7 @@ export default class Image {
     public readonly path:      SVGElement;
     public readonly edge:      SVGElement;
     public readonly wall:      SVGElement;
+    public readonly subgrid:   SVGElement;
     public readonly shape_xl:  SVGElement;
     public readonly shape_l:   SVGElement;
     public readonly shape_m:   SVGElement;
@@ -42,6 +43,7 @@ export default class Image {
         this.text_m    = Draw.draw(this.root, 'g');
         this.text_s    = Draw.draw(this.root, 'g');
         this.text_xs   = Draw.draw(this.root, 'g');
+        this.subgrid   = Draw.draw(this.root, 'g');
         this.copypaste = Draw.draw(this.root, 'g');
         this.stamps    = Draw.draw(this.root, 'g', { opacity: 0.5 });
     }
@@ -52,6 +54,7 @@ export default class Image {
         case Data.Layer.PATH:       return this.path;
         case Data.Layer.EDGE:       return this.edge;
         case Data.Layer.WALL:       return this.wall;
+        case Data.Layer.SUBGRID:    return this.subgrid;
         case Data.Layer.SHAPE_XL:   return this.shape_xl;
         case Data.Layer.SHAPE_L:    return this.shape_l;
         case Data.Layer.SHAPE_M:    return this.shape_m;

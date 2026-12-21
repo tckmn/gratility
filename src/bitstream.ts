@@ -3,6 +3,9 @@ export default class BitStream {
     private bytepos: number = 0;
     private bitsleft: number = 8;
 
+    private markbytes: number = 0;
+    private markbits: number = 0;
+
     private constructor(private arr: Uint8Array<ArrayBuffer>) {}
 
     public static fromArr(arr: Uint8Array<ArrayBuffer>) { return new BitStream(arr); }
@@ -82,12 +85,26 @@ export default class BitStream {
     }
 
     public readString(): string {
-        const len = this.readVLQ(3),
-        encoded = new Uint8Array(len);
+        const len = this.readVLQ(3), encoded = new Uint8Array(len);
         for (let i = 0; i < len; ++i) {
             encoded[i] = this.read(8);
         }
         return new TextDecoder().decode(encoded);
+    }
+
+    // NOTE: this 6 must be the same 6 as NOTE in src/data.ts
+    public writeBlob(blob: Uint8Array) {
+        this.writeVLQ(6, blob.length);
+        blob.forEach(b => this.write(8, b));
+    }
+
+    public readBlob(): Uint8Array<ArrayBuffer> {
+        const len = this.readVLQ(6);
+        const blob = new Uint8Array(len);
+        for (let i = 0; i < len; ++i) {
+            blob[i] = this.read(8);
+        }
+        return blob;
     }
 
     // WARNING: does not resize the buffer if seeking past the end
@@ -101,8 +118,20 @@ export default class BitStream {
         return this.arr.subarray(0, this.bytepos+1);
     }
 
-    public inbounds(): boolean {
-        return this.bytepos < this.arr.length;
+    public inbounds(): boolean { return this.bytepos < this.arr.length; }
+    public nbytes(): number { return this.arr.length; }
+    public markstart() { this.markbytes = this.bytepos; this.markbits = this.bitsleft; }
+    public markend(nbytes: number): boolean {
+        // since N_BITS=32 we don't have to worry about off by 1 :^)
+        // (when deserializing subgrids we can start mid-byte)
+        if (this.bytepos - this.markbytes + 4 >= nbytes) {
+            // need to advance to the byte boundary for subgrids
+            // to be honest, idk why this || 8 is here
+            // oh, i guess it's because of the +1 in cut()
+            this.read((((16 - this.markbits) - (8 - this.bitsleft)) % 8) || 8);
+            return true;
+        }
+        return false;
     }
 
 }

@@ -5,6 +5,7 @@ import Image from './image.js';
 import * as File from './file.js';
 import * as Draw from './draw.js';
 import * as Color from './color.js';
+import * as Stamp from './stamp.js';
 
 export function encode(x: number, y: number): number {
     return (x << 16) | (y & 0xffff);
@@ -20,6 +21,7 @@ export const enum Obj {
     TEXT,
     POLY,
     WALL,
+    SUBGRID,
 }
 
 export const Layer_SHAPE_BASE = 0x10;
@@ -31,6 +33,7 @@ export const enum Layer {
     PATH,
     EDGE,
     WALL,
+    SUBGRID,
 
     SHAPE_XL = Layer_SHAPE_BASE,
     SHAPE_L,
@@ -478,6 +481,28 @@ export class TextTile extends Tile {
     }
 }
 
+export class SubgridTile extends Tile {
+    public readonly obj = Obj.SUBGRID;
+    public readonly layer = Layer.SUBGRID;
+    constructor(
+        public padded: boolean,
+        public contents: Array<Item>,
+    ) { super(); }
+    public eq(other: SubgridTile): boolean { return true; } // idk, this is never used anyway
+    public serialize(bs: BitStream) {
+        bs.write(1, this.padded ? 1 : 0);
+        bs.writeBlob(serializeStamp(this.contents));
+    }
+    public draw(x: number, y: number): SVGElement {
+        return Stamp.render(this.contents).toSVG({
+            bgcolor: 'transparent',
+            grid: false, fullcells: false,
+            fit: [x, y],
+            imgpad: this.padded ? 2 : 1
+        });
+    }
+}
+
 
 export class Item {
     public constructor(
@@ -512,6 +537,7 @@ const deserializefns: {[key in number]: {[key in Obj]: (bs: BitStream) => Tile}}
         if (x[i][Obj.TEXT] === undefined) x[i][Obj.TEXT] = x[i+1][Obj.TEXT];
         if (x[i][Obj.POLY] === undefined) x[i][Obj.POLY] = x[i+1][Obj.POLY];
         if (x[i][Obj.WALL] === undefined) x[i][Obj.WALL] = x[i+1][Obj.WALL];
+        if (x[i][Obj.SUBGRID] === undefined) x[i][Obj.SUBGRID] = x[i+1][Obj.SUBGRID];
     }
     return x as never;
 })({ 0: {
@@ -591,6 +617,14 @@ const deserializefns: {[key in number]: {[key in Obj]: (bs: BitStream) => Tile}}
         return new WallTile(angles, new LineSpec(color, thickness, head, dir));
     },
 
+    // NOTE: this 6 must be the same 6 as NOTE in src/bitstream.ts
+    [Obj.SUBGRID]: (bs: BitStream): Tile => {
+        const padded = bs.read(1) === 1;
+        const len = bs.readVLQ(6);
+        const stamp = deserializeSub(bs, len);
+        return new SubgridTile(padded, stamp);
+    },
+
 }});
 
 function readVersion(bs: BitStream): number | undefined {
@@ -623,8 +657,13 @@ export function serializeStamp(stamp: Array<Item>): Uint8Array<ArrayBuffer> {
 }
 
 export function deserializeStamp(arr: Uint8Array<ArrayBuffer>): Array<Item> {
-    const stamp = new Array<Item>();
     const bs = BitStream.fromArr(arr);
+    return deserializeSub(bs, bs.nbytes());
+}
+
+function deserializeSub(bs: BitStream, nbytes: number): Array<Item> {
+    const stamp = new Array<Item>();
+    bs.markstart();
 
     const version = readVersion(bs);
     if (version === undefined) return [];
@@ -633,16 +672,15 @@ export function deserializeStamp(arr: Uint8Array<ArrayBuffer>): Array<Item> {
     // i don't think deserializeChanges should have anything similar
     if (version >= 2) {
         while (1) {
+            if (bs.markend(nbytes)) break;
             const n = bs.read(N_BITS);
-            if (!bs.inbounds()) break;
             const obj = bs.read(OBJ_BITS) as Obj;
-            if (version <= 1) bs.read(LAYER_BITS);
             stamp.push(new Item(n, deserializefns[version][obj](bs)));
         }
     } else {
         while (1) {
+            if (bs.markend(nbytes)) break;
             const n = bs.read(N_BITS);
-            if (!bs.inbounds()) break;
             const obj = bs.read(OBJ_BITS) as Obj;
             if (version <= 1) bs.read(LAYER_BITS);
             const ret = deserializefns[version][obj](bs);
@@ -707,6 +745,7 @@ type Halfcell = Omit<Map<Layer, Tile>, 'get'> & { get: <T extends Layer>(layer: 
     T extends Layer_LINE    ? LineTile    | undefined :
     T extends Layer_SHAPE   ? ShapeTile | PolyTile | undefined :
     T extends Layer_TEXT    ? TextTile    | undefined :
+    T extends Layer.SUBGRID ? SubgridTile | undefined :
     Tile | undefined
 ) };
 

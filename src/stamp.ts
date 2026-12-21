@@ -60,16 +60,24 @@ export class Stamp {
         // TODO ^ these might be wrong
     }
 
-    public toSVG(svg: SVGElement, bgcolor: string | undefined = '#fff', imgpad: number = 1, gridpad: number = 0) {
+    public toSVG(kwargs: any = {}) {
+        const svg = kwargs.svg ?? Draw.draw(undefined, 'svg');
+        const bgcolor = kwargs.bgcolor ?? '#fff';
+        const imgpad = kwargs.imgpad ?? 1;
+        const grid = kwargs.grid ?? true;
+        const gridpad = kwargs.imgpad ?? 0;
+        const fit = kwargs.fit;
+        const fullcells = kwargs.fullcells ?? true;
+
         const image = new Image(svg);
         const data = new Data.DataManager(image);
         this.apply(data, 0, 0);
 
-        const xmin = Math.floor(this.xmin/2)*2;
-        const ymin = Math.floor(this.ymin/2)*2;
-        const xmax = Math.ceil(this.xmax/2)*2;
-        const ymax = Math.ceil(this.ymax/2)*2;
-        image.grid(xmin-gridpad, xmax+gridpad, ymin-gridpad, ymax+gridpad);
+        const xmin = fullcells ? Math.floor(this.xmin/2)*2 : this.xmin;
+        const ymin = fullcells ? Math.floor(this.ymin/2)*2 : this.ymin;
+        const xmax = fullcells ? Math.ceil(this.xmax/2)*2 : this.xmax;
+        const ymax = fullcells ? Math.ceil(this.ymax/2)*2 : this.ymax;
+        if (grid) image.grid(xmin-gridpad, xmax+gridpad, ymin-gridpad, ymax+gridpad);
         const vx = Measure.HALFCELL*(xmin-imgpad);
         const vy = Measure.HALFCELL*(ymin-imgpad);
         const vw = Measure.HALFCELL*(xmax-xmin+2*imgpad);
@@ -82,13 +90,24 @@ export class Stamp {
         image.text_s.setAttribute('transform', 'translate(0 2.5)');
         image.text_xs.setAttribute('transform', 'translate(0 2.5)');
 
-        svg.setAttribute('viewBox', `${vx} ${vy} ${vw} ${vh}`);
-        svg.setAttribute('version', '1.1');
-        svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        if (fit === undefined) {
+            svg.setAttribute('viewBox', `${vx} ${vy} ${vw} ${vh}`);
+            svg.setAttribute('version', '1.1');
+            svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        } else {
+            svg.setAttribute('viewBox', `${vx} ${vy} ${vw} ${vh}`);
+            svg.setAttribute('x', (fit[0]-1)*Measure.HALFCELL);
+            svg.setAttribute('y', (fit[1]-1)*Measure.HALFCELL);
+            svg.setAttribute('width', Measure.HALFCELL*2);
+            svg.setAttribute('height', Measure.HALFCELL*2);
+            // image.root.setAttribute('transform', `scale(${1/Math.max(xmax-xmin, ymax-ymin)}) translate(${-(xmin+xmax)/2} ${-(ymin+ymax)/2})`);
+        }
 
-        if (bgcolor !== undefined) {
+        if (bgcolor !== 'transparent') {
             image.root.prepend(Draw.draw(undefined, 'rect', { fill: bgcolor, x: vx, y: vy, width: vw, height: vh }));
         }
+
+        return svg;
     }
 }
 

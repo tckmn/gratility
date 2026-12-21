@@ -22,7 +22,7 @@ for (const f of fs.readdirSync(dir)) {
     const dom = new JSDOM('<svg id="grid"></svg>');
     Draw.initialize(dom.window.document);
     const svg = dom.window.document.getElementById('grid') as unknown as SVGElement;
-    stamp.toSVG(svg);
+    stamp.toSVG({ svg });
     const generated = new Resvg(svg.outerHTML, {}).render();
 
     const expected = new Resvg(fs.readFileSync(path.join(dir, g)), {}).render();

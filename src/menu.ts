@@ -73,8 +73,7 @@ const menuactions: Map<string, (manager: MenuManager) => void> = new Map([
     ['dlsvg', (manager: MenuManager) => {
         const stamp = manager.state.get('iesel') === 'full' ? Stamp.render(manager.gb.data.listcells()) : manager.gb.stamp.current();
         if (stamp === undefined) return;
-        const svg = Draw.draw(undefined, 'svg');
-        stamp.toSVG(svg);
+        const svg = stamp.toSVG();
         download('gratility.svg', svg.outerHTML, 'image/svg+xml;charset=utf-8');
     }]
 

@@ -2,6 +2,8 @@ import * as Tool from './tool.js';
 import * as Gratility from '../gratility.js';
 import * as Dispatch from '../dispatch.js';
 import * as Draw from '../draw.js';
+import * as Data from '../data.js';
+import * as Measure from '../measure.js';
 
 class Subgrid {
     public g: Gratility.Backend;
@@ -22,6 +24,9 @@ export default class SubgridTool extends Tool.Tool {
     constructor(private padded: boolean) { super(); }
 
     public ondown(x: number, y: number, g: Gratility.Backend, d: Dispatch.Extra) {
+        const n = Data.encode(Measure.cell(x)*2+1, Measure.cell(y)*2+1);
+        const cell = g.data.halfcells.get(n)?.get(Data.Layer.SUBGRID);
+
         d.frontend.menu.open('subgrid');
         d.frontend.menu.push('save subgrid', (page, cont) => {
             page.classList.add('big');
@@ -32,7 +37,8 @@ export default class SubgridTool extends Tool.Tool {
             return subgrid;
         }, (subgrid, cont) => {
             // cleanup is always handled in pageclose
-            // TODO actualy do the input
+            // TODO in principle SubgridTile could contain the prerendered SVG, think about whether it matters
+            g.data.add(new Data.Change(n, cell, new Data.SubgridTile(this.padded, subgrid.g.data.listcells())));
             return true;
         });
     }

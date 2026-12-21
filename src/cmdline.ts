@@ -68,7 +68,7 @@ if (positionals[0] === 'serve') {
     const dom = new JSDOM('<svg id="grid"></svg>');
     Draw.initialize(dom.window.document);
     const svg = dom.window.document.getElementById('grid') as unknown as SVGElement;
-    stamp.toSVG(svg); // TODO flags for optional args
+    stamp.toSVG({ svg }); // TODO flags for optional args
 
     fs.writeFileSync(outname(positionals[0]), svg.outerHTML, { flag: 'wx' });
 
