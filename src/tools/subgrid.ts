@@ -35,6 +35,9 @@ export default class SubgridTool extends Tool.Tool {
             cont.classList.add('subgrid');
 
             const subgrid = new Subgrid(d.frontend, cont);
+            subgrid.g.view.x = cont.getBoundingClientRect().width/2;
+            subgrid.g.view.y = cont.getBoundingClientRect().height/2;
+            subgrid.g.view.update();
             if (cell) Stamp.render(cell.contents).apply(subgrid.g.data, 0, 0, true);
             page.addEventListener('pageclose', () => {
                 subgrid.dispatch.cleanup();
