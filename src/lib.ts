@@ -8,13 +8,13 @@ import * as Dispatch from './dispatch.js';
 
 Draw.initialize(document);
 
-export function create(maxw: number, maxh: number, initStamp: string, tools: string | undefined): object {
+export function create(stamp: string, kwargs: any): object {
     const svg = Draw.draw(undefined, 'svg');
     const backend = new Gratility.Backend(svg);
-    const frontend = new Gratility.Frontend(backend, undefined, tools, [], [], []);
+    const frontend = new Gratility.Frontend(backend, undefined, kwargs.tools, [], [], []);
     const dispatch = new Dispatch.Dispatch(frontend, backend, svg, document.body);
 
-    const s = Stamp.render(Data.deserializeStamp(new Uint8Array(atob(initStamp).split('').map(c => c.charCodeAt(0)))));
+    const s = Stamp.render(Data.deserializeStamp(new Uint8Array(atob(stamp).split('').map(c => c.charCodeAt(0)))));
 
     // TODO duplication from stamp.ts
     const pad = 1;
@@ -28,16 +28,21 @@ export function create(maxw: number, maxh: number, initStamp: string, tools: str
     s.apply(backend.data, -xmin, -ymin, true);
     backend.image.grid(0, xmax-xmin, 0, ymax-ymin);
 
-    const ratio = (w/h) / (maxw/maxh);
+    if (kwargs.cellsize) {
+        kwargs.maxw = Math.min(kwargs.cellsize*(xmax-xmin), kwargs.maxw ?? Infinity);
+        kwargs.maxh = Math.min(kwargs.cellsize*(ymax-ymin), kwargs.maxh ?? Infinity);
+    }
+
+    const ratio = (w/h) / (kwargs.maxw/kwargs.maxh);
     backend.view.x = Measure.HALFCELL*pad/2;
     backend.view.y = Measure.HALFCELL*pad/2;
     backend.view.z = ratio < 1 ?
-        Math.log(maxh/(h*Measure.HALFCELL))/Math.log(Measure.ZOOMTICK) :
-        Math.log(maxw/(w*Measure.HALFCELL))/Math.log(Measure.ZOOMTICK);
+        Math.log(kwargs.maxh/(h*Measure.HALFCELL))/Math.log(Measure.ZOOMTICK) :
+        Math.log(kwargs.maxw/(w*Measure.HALFCELL))/Math.log(Measure.ZOOMTICK);
     backend.view.update();
 
-    svg.style.width = ratio < 1 ? (maxh/h*w)+'px' : maxw+'px';
-    svg.style.height = ratio < 1 ? maxh+'px' : (maxw/w*h)+'px';
+    svg.style.width = ratio < 1 ? (kwargs.maxh/h*w)+'px' : kwargs.maxw+'px';
+    svg.style.height = ratio < 1 ? kwargs.maxh+'px' : (kwargs.maxw/w*h)+'px';
     svg.style.userSelect = 'none';
 
     return {
