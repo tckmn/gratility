@@ -95,7 +95,7 @@ export default class LineTool extends Tool.Tool {
         }
     }
 
-    public onup() {
+    public onup(): boolean {
         const didNothing = this.isDrawing === undefined;
         this.isDrawing = undefined;
         return didNothing;

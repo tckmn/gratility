@@ -88,6 +88,10 @@ export default class WallTool extends Tool.Tool {
         }
     }
 
-    public onup() { this.isDrawing = undefined; }
+    public onup(): boolean {
+        const didNothing = this.isDrawing === undefined;
+        this.isDrawing = undefined;
+        return didNothing;
+    }
 
 }
