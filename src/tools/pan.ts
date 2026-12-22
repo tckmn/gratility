@@ -13,7 +13,8 @@ export default class PanTool extends Tool.Tool {
         this.my = y;
     }
 
-    public onmove(x: number, y: number, g: Gratility.Backend) {
+    public onmove(x: number, y: number, g: Gratility.Backend, intermediate: boolean) {
+        if (intermediate) return;
         g.view.x += x - this.mx;
         g.view.y += y - this.my;
         g.view.update();

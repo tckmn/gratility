@@ -15,8 +15,8 @@ export default class FallbackTool extends Tool.Tool {
         this.d = d;
         this.tools[0].ondown(x, y, g, d);
     }
-    public onmove(x: number, y: number, g: Gratility.Backend) {
-        this.tools[0].onmove(x, y, g);
+    public onmove(x: number, y: number, g: Gratility.Backend, intermediate: boolean) {
+        this.tools[0].onmove(x, y, g, intermediate);
     }
     public onup(g: Gratility.Backend) {
         for (let i = 0; i < this.tools.length; ++i) {

@@ -9,8 +9,8 @@ export default class MultiTool extends Tool.Tool {
     public ondown(x: number, y: number, g: Gratility.Backend, d: Dispatch.Extra) {
         for (const t of this.tools) t.ondown(x, y, g, d);
     }
-    public onmove(x: number, y: number, g: Gratility.Backend) {
-        for (const t of this.tools) t.onmove(x, y, g);
+    public onmove(x: number, y: number, g: Gratility.Backend, intermediate: boolean) {
+        for (const t of this.tools) t.onmove(x, y, g, intermediate);
     }
     public onup(g: Gratility.Backend) {
         for (const t of this.tools) t.onup(g);

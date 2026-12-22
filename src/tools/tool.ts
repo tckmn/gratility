@@ -9,7 +9,7 @@ export abstract class Tool {
     abstract readonly repeat: boolean;
     icon(): SVGElement | void {}
     ondown(x: number, y: number, g: Gratility.Backend, d: Dispatch.Extra): void {}
-    onmove(x: number, y: number, g: Gratility.Backend): void {}
+    onmove(x: number, y: number, g: Gratility.Backend, intermediate: boolean): void {}
     onup(g: Gratility.Backend): boolean | void {}
     onclick(g: Gratility.Backend): boolean { return false; }
 }

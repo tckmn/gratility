@@ -1,6 +1,7 @@
 import * as Tool from './tools/tool.js';
 import * as Toolbox from './toolbox.js';
 import * as Gratility from './gratility.js';
+import * as Measure from './measure.js';
 
 export type Extra = {
     keyeater: { ref: ((e: KeyboardEvent) => void) | undefined },
@@ -27,26 +28,36 @@ export class Dispatch {
 
         let lastX = 0;
         let lastY = 0;
-        let upd = (e: PointerEvent) => {
-            // TODO this moved in here to support gratility as a library usage
-            // but maybe there's a better way
-            const rect = svg.getBoundingClientRect();
-            lastX = (e.clientX - rect.left) / gb.view.zoom() - gb.view.x;
-            lastY = (e.clientY - rect.top) / gb.view.zoom() - gb.view.y;
-        };
 
         svg.addEventListener('contextmenu', e => e.preventDefault());
 
         svg.addEventListener('pointermove', e => {
             if (this.isDisabled()) return;
-            upd(e);
-            for (const t of activeTools) t.onmove(lastX, lastY, gb);
+
+            // TODO this moved in here to support gratility as a library usage
+            // but maybe there's a better way
+            const rect = svg.getBoundingClientRect();
+            const newX = (e.clientX - rect.left) / gb.view.zoom() - gb.view.x;
+            const newY = (e.clientY - rect.top) / gb.view.zoom() - gb.view.y;
+
+            // vaguely copied from pzpr, move in steps of about a third a halfcell
+            // (pzpr does ~half)
+            const steps = Math.floor((Math.abs(newX - lastX) + Math.abs(newY - lastY)) * 3/Measure.HALFCELL + 0.9);
+            for (let i = 1; i < steps; ++i) {
+                for (const t of activeTools) t.onmove(lastX + (newX-lastX)*i/steps, lastY + (newY-lastY)*i/steps, gb, true);
+            }
+            lastX = newX;
+            lastY = newY;
+
+            for (const t of activeTools) t.onmove(lastX, lastY, gb, false);
             gb.stamp.onmove(lastX, lastY);
         });
 
         svg.addEventListener('pointerdown', e => {
             if (this.isDisabled()) return;
-            upd(e);
+            const rect = svg.getBoundingClientRect();
+            lastX = (e.clientX - rect.left) / gb.view.zoom() - gb.view.x;
+            lastY = (e.clientY - rect.top) / gb.view.zoom() - gb.view.y;
             const t = gf.toolbox.mouseTools.get(e.button);
             if (t === undefined) return;
             t[1].ondown(lastX, lastY, gb, { keyeater: this.keyeater, toolbox: t[0], frontend: gf });
