@@ -48,7 +48,7 @@ export default class WallTool extends Tool.Tool {
         const ry = Measure.round(fy, 2, this.y);
 
         if (rx === this.x && ry === this.y) {
-            if (!this.arrived && Math.abs(rx - fx) < WallTool.INNER_DIST && Math.abs(rx - fx) < WallTool.INNER_DIST) this.arrived = true;
+            if (!this.arrived && Math.abs(rx - fx) < WallTool.INNER_DIST && Math.abs(ry - fy) < WallTool.INNER_DIST) this.arrived = true;
             return;
         }
 
