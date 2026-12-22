@@ -72,7 +72,7 @@ export class Dispatch {
             activeTools.delete(t[1]);
         });
 
-        svg.addEventListener('pointerleave', e => {
+        svg.addEventListener('pointerleave', () => {
             for (const t of activeTools) t.onup(gb);
             activeTools.clear();
         });

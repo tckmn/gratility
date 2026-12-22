@@ -17,7 +17,7 @@ export class FileManager {
     private pending: [File, boolean] | undefined = undefined;
 
     private ws: WebSocket | undefined = undefined;
-    private wscb: (_: boolean) => void = _=>{};
+    private wscb: (_: boolean) => void = ()=>{};
     private db: IDBDatabase | undefined = undefined;
     private dbto: ReturnType<typeof setTimeout> | undefined = undefined;
 

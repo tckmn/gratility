@@ -15,8 +15,8 @@ export default class PolyTool extends Tool.DragTool {
     }
 
     constructor(
-        private sides: number,
-        private star: boolean,
+        sides: number,
+        star: boolean,
         private spec: Data.ObjectParam
     ) {
         super();

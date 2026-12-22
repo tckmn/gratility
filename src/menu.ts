@@ -1,11 +1,9 @@
 import * as Gratility from './gratility.js';
 import * as Stamp from './stamp.js';
 import * as Data from './data.js';
-import * as Draw from './draw.js';
 import * as Toolbox from './toolbox.js';
 import * as File from './file.js';
 import * as Tool from './tools/tool.js';
-import * as Tools from './tools/alltools.js';
 import * as Courier from './courier.js';
 
 
@@ -243,7 +241,7 @@ export default class MenuManager {
 
     private activeMenu: Menu | undefined = undefined;
     private contextMenu: ContextMenu | undefined = undefined;
-    private stack: Array<MenuEvent> = [];
+    private stack: Array<MenuEvent> = []; // TODO why is this here?
 
     public isOpen(): boolean { return this.activeMenu !== undefined || this.contextMenu !== undefined; }
     public currentPage(): number { return this.activeMenu === undefined ? -1 : this.activeMenu.popup.querySelectorAll('.page').length - 1; }
@@ -426,7 +424,7 @@ export default class MenuManager {
 
         const btn = document.createElement('button');
         btn.textContent = btnText;
-        btn.addEventListener('click', e => {
+        btn.addEventListener('click', () => {
             if (cb(ret, cont)) {
                 // this logic is a little tricky, be warned
                 if (menu.popup.classList.contains('nobase') && this.currentPage() === 0) this.close();

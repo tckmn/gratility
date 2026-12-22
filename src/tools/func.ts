@@ -1,8 +1,6 @@
 import * as Tool from './tool.js';
 import * as Gratility from '../gratility.js';
-import * as Draw from '../draw.js';
 import * as Data from '../data.js';
-import * as Measure from '../measure.js';
 import * as Stamp from '../stamp.js';
 
 export default class FuncTool extends Tool.SelectTool {

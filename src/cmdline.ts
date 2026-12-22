@@ -2,7 +2,6 @@ import * as Draw from './draw.js';
 import * as Data from './data.js';
 import * as Stamp from './stamp.js';
 import * as Measure from './measure.js';
-import Image from './image.js';
 
 import { serve } from './server.js';
 

@@ -1,7 +1,6 @@
 import * as Draw from '../src/draw.js';
 import * as Data from '../src/data.js';
 import * as Stamp from '../src/stamp.js';
-import Image from '../src/image.js';
 
 import { JSDOM } from 'jsdom';
 import { Resvg } from '@resvg/resvg-js';

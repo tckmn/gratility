@@ -148,7 +148,7 @@ div.contextmenu {
     > div.spacer { padding-top: 11px; }
 }
 
-svg#grid { flex: 1; }
+svg#grid { user-select: none; touch-action: none; flex: 1; }
 
 div#menupopups > div {
     display: none;

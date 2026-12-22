@@ -7,7 +7,7 @@ import * as Toolbox from './toolbox.js';
 
 export class Param<T> {
     public val: T;
-    constructor(private source: ParamSource, private readFunc: () => T, private writeFunc: (t: T) => void) {
+    constructor(private readFunc: () => T, private writeFunc: (t: T) => void) {
         this.val = readFunc();
     }
 
@@ -35,7 +35,7 @@ export class ParamSource {
     constructor(private element: HTMLElement) {}
 
     private param<T>(readFunc: () => T, writeFunc: (t: T) => void) {
-        const param = new Param<T>(this, readFunc, writeFunc);
+        const param = new Param<T>(readFunc, writeFunc);
         this.params.push(param);
         return param;
     }

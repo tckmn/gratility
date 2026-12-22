@@ -44,6 +44,7 @@ export function create(stamp: string, kwargs: any): object {
     svg.style.width = ratio < 1 ? (kwargs.maxh/h*w)+'px' : kwargs.maxw+'px';
     svg.style.height = ratio < 1 ? kwargs.maxh+'px' : (kwargs.maxw/w*h)+'px';
     svg.style.userSelect = 'none';
+    svg.style.touchAction = 'none';
 
     return {
         svg, cleanup: () => dispatch.cleanup(),

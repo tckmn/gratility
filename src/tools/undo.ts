@@ -1,6 +1,5 @@
 import * as Tool from './tool.js';
 import * as Gratility from '../gratility.js';
-import * as Data from '../data.js';
 
 export default class UndoTool extends Tool.Tool {
 

@@ -1,8 +1,6 @@
 import * as Tool from './tool.js';
 import * as Gratility from '../gratility.js';
-import * as Draw from '../draw.js';
 import * as Data from '../data.js';
-import * as Measure from '../measure.js';
 
 export default class CopyTool extends Tool.SelectTool {
 

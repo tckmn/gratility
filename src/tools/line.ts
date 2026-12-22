@@ -43,8 +43,6 @@ export default class LineTool extends Tool.Tool {
 
         let dx = this.x - x;
         let dy = this.y - y;
-        const lx = Math.min(x, this.x);
-        const ly = Math.min(y, this.y);
         this.x = x;
         this.y = y;
         let cx, cy, dir;

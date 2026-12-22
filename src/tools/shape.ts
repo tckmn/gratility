@@ -15,7 +15,7 @@ export default class ShapeTool extends Tool.DragTool {
     }
 
     constructor(
-        private shape: Data.Shape,
+        shape: Data.Shape,
         private spec: Data.ObjectParam
     ) {
         super();

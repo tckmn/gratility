@@ -16,7 +16,7 @@ export default class SurfaceTool extends Tool.DragTool {
         });
     }
 
-    constructor(private color: number) {
+    constructor(color: number) {
         super();
         this.tile = new Data.SurfaceTile(color);
     }
