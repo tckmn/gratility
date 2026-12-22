@@ -8,7 +8,7 @@ import * as Color from './color.js';
 import * as Stamp from './stamp.js';
 
 export function encode(x: number, y: number): number {
-    return (x << 16) | (y & 0xffff);
+    return ((x << 16) | (y & 0xffff)) >>> 0;
 }
 export function decode(n: number): [number, number] {
     return [n >> 16, n << 16 >> 16];
