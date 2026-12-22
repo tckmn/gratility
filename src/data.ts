@@ -204,6 +204,8 @@ export abstract class Tile {
     abstract readonly layer: Layer;
     // this is only ever used in DragTool to determine whether to draw or erase
     // (instance versions may be used ad hoc)
+    // TODO this is now used recursively in SubgridTile#eq
+    // i don't know if i ever actually have ad hoc uses, should investigate
     abstract eq(other: Tile): boolean;
     abstract serialize(bs: BitStream): void;
     abstract draw(x: number, y: number): SVGElement;
@@ -488,7 +490,16 @@ export class SubgridTile extends Tile {
         public padded: boolean,
         public contents: Array<Item>,
     ) { super(); }
-    public eq(other: SubgridTile): boolean { return true; } // idk, this is never used anyway
+    // used to avoid emitting changes on subgrid tool invocation
+    // obviously this is not robust because changing order will break equality
+    // TODO fix it?
+    public eq(other: SubgridTile): boolean {
+        if (this.padded !== other.padded || this.contents.length !== other.contents.length) return false;
+        for (let i = 0; i < this.contents.length; ++i) {
+            if (this.contents[i].n !== other.contents[i].n || !this.contents[i].tile.eq(other.contents[i].tile)) return false;
+        }
+        return true;
+    }
     public serialize(bs: BitStream) {
         bs.write(1, this.padded ? 1 : 0);
         bs.writeBlob(serializeStamp(this.contents));

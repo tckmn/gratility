@@ -42,7 +42,11 @@ export default class SubgridTool extends Tool.Tool {
             page.addEventListener('pageclose', () => {
                 subgrid.dispatch.cleanup();
                 // TODO in principle SubgridTile could contain the prerendered SVG, think about whether it matters
-                g.data.add(new Data.Change(n, cell, new Data.SubgridTile(cell ? cell.padded : this.padded, subgrid.g.data.listcells())));
+                const cells = subgrid.g.data.listcells();
+                const newcell = cells.length ? new Data.SubgridTile(cell ? cell.padded : this.padded, cells) : undefined;
+                if (!(cell === newcell || (cell !== undefined && newcell !== undefined && cell.eq(newcell)))) {
+                    g.data.add(new Data.Change(n, cell, newcell));
+                }
             });
 
             return subgrid;
