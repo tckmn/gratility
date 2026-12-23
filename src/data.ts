@@ -24,10 +24,9 @@ export const enum Obj {
     SUBGRID,
 }
 
-export const Layer_SHAPE_BASE = 0x10;
-export const Layer_TEXT_BASE = 0x20;
-
 // must be kept in sync with Position
+// esbuild doesn't support consts in here, so Layer_SHAPE_BASE and Layer_TEXT_BASE
+// are defined below (to match the locations of the constants). pretty ugly
 export const enum Layer {
     SURFACE = 0x0,
     PATH,
@@ -35,7 +34,7 @@ export const enum Layer {
     WALL,
     SUBGRID,
 
-    SHAPE_XL = Layer_SHAPE_BASE,
+    SHAPE_XL = 0x10,
     SHAPE_L,
     SHAPE_M,
     SHAPE_S,
@@ -49,7 +48,7 @@ export const enum Layer {
     SHAPE_XSS,
     SHAPE_XSSE,
 
-    TEXT_XL = Layer_TEXT_BASE,
+    TEXT_XL = 0x20,
     TEXT_L,
     TEXT_M,
     TEXT_S,
@@ -63,6 +62,9 @@ export const enum Layer {
     TEXT_XSS,
     TEXT_XSSE,
 }
+
+export const Layer_SHAPE_BASE = Layer.SHAPE_XL;
+export const Layer_TEXT_BASE = Layer.TEXT_XL;
 
 export type Layer_LINE = Layer.PATH | Layer.EDGE;
 

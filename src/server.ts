@@ -1,8 +1,7 @@
 import WebSocket, { WebSocketServer } from 'ws';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-// import sqlite from 'node:sqlite';
-const sqlite = require('node:sqlite');
+import sqlite from 'node:sqlite';
 
 import * as Data from './data.js';
 import * as Stamp from './stamp.js';

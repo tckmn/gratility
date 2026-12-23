@@ -1,18 +1,21 @@
-to build web version:
+to build:
+  npm i
+  tsc
   make
+
+web version:
   firefox dist/gratility.html
 
-to build command line version:
-  npm i
-  tsc -p cmdline.json
+command line version:
   ./gratility --help
 
-to run server:
-  npm i
-  tsc -p cmdline.json
+server:
   mkdir serverdata
   echo 1234 > serverdata/port
   ./gratility serve
+
+gratility as a library (bin/gratility-lib.js):
+  firefox examples/lib.html
 
 
 ==

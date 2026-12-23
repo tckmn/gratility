@@ -9,6 +9,7 @@
         "@resvg/resvg-js": "^2.6.2",
         "@types/jsdom": "^21.1.6",
         "@types/ws": "^8.18.1",
+        "esbuild": "^0.28.2",
         "oxlint": "^1.99.0",
         "pixelmatch": "^7.1.0"
     },

@@ -3,10 +3,9 @@
         "strict": true,
         "target": "es2019",
         "lib": ["dom", "esnext"],
-        "module": "amd",
-        "outFile": "dist/gratility.js",
+        "isolatedModules": true,
+        "noEmit": true,
         "skipLibCheck": true
     },
-    "include": ["src/**/*.ts"],
-    "exclude": ["src/cmdline.ts", "src/server.ts"]
+    "include": ["src/**/*.ts"]
 }
