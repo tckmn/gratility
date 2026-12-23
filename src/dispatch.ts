@@ -90,7 +90,11 @@ export class Dispatch {
             }
             const t = gf.toolbox.keyTools.get(e.key);
             if (t === undefined) return;
-            if (e.repeat && !t[1].repeat) return;
+            // check activeTools due to ff+x11 bug
+            // https://bugzilla.mozilla.org/show_bug.cgi?id=1594003
+            // this was not relevant until recently (dec 2026) because ff didn't use xinput2 by default until 162+
+            // https://bugzilla.mozilla.org/show_bug.cgi?id=2058060
+            if ((e.repeat || activeTools.has(t[1])) && !t[1].repeat) return;
             t[1].ondown(lastX, lastY, gb, { keyeater: this.keyeater, toolbox: t[0], frontend: gf });
             activeTools.add(t[1]);
         };
