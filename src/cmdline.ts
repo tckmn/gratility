@@ -27,7 +27,7 @@ if (values.help || positionals.length !== 1) {
     console.log('  --help|-h          show this message');
     console.log('  --out|-o FILE      specify output filename (derived from input by default)');
     console.log('  --script|-s FILE   run script on stamp and output new stamp');
-    process.exit();
+    process.exit(values.help ? 0 : 1);
 }
 
 
