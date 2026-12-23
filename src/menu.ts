@@ -31,11 +31,17 @@ function copy(s: string) {
 // TODO full page import
 // TODO refactor some of this
 // TODO give feedback when no stamp
+// TODO do we really need this or should we just do data-event=click=
 
 const menuactions: Map<string, (manager: MenuManager) => void> = new Map([
 
     ['dark', () => {
         document.body.classList.toggle('dark');
+    }],
+
+    ['help', (manager: MenuManager) => {
+        manager.close();
+        manager.open('help');
     }],
 
     ['ultxt', (manager: MenuManager) => {
@@ -153,18 +159,8 @@ menuevents.set('file-newserver', (manager: MenuManager, menu: Menu) => {
 
 // ###### FILE SETTINGS MENU ###### //
 
-menuevents.set('filesetting-open', (manager: MenuManager, menu: Menu) => {
-    const link = document.createElement('a');
-    const url = manager.gb.data.file!.getURL();
-    link.textContent = 'copy link to this document';
-    link.setAttribute('href', url);
-    link.addEventListener('click', e => {
-        e.preventDefault();
-        copy(url);
-    });
-    const cont = menu.popup.firstElementChild!;
-    while (cont.firstChild) cont.firstChild.remove();
-    cont.append(link);
+menuevents.set('filesetting-copylink', (manager: MenuManager, menu: Menu) => {
+    copy(manager.gb.data.file!.getURL());
 });
 
 
