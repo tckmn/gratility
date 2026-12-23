@@ -3,8 +3,6 @@ import * as Data from './data.js';
 import * as Stamp from './stamp.js';
 import * as Measure from './measure.js';
 
-import { serve } from './server.js';
-
 import { JSDOM } from 'jsdom';
 import fs from 'node:fs';
 import { parseArgs } from 'node:util';
@@ -51,7 +49,7 @@ function outname(s: string) {
 
 if (positionals[0] === 'serve') {
 
-    serve();
+    import('./server.js').then(server => server.serve());
 
 } else {
 
