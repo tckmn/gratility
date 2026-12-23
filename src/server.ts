@@ -108,17 +108,18 @@ export function serve() {
                     data[0] = Date.now();
                 } // TODO do something otherwise?
             } else {
+                // TODO types with sql are awful, surely there's a better way?
                 const json = JSON.parse(msg as unknown as string);
                 if (json.m === 'login') {
                     const res = db.prepare('SELECT uid, password, salt FROM accounts WHERE username = ?').get(json.username);
                     if (res === undefined) {
                         ws.send(JSON.stringify({ alert: 'no user with that username' }));
-                    } else if (crypto.scryptSync(json.password, res.salt, 64).toString('hex') !== res.password) {
+                    } else if (crypto.scryptSync(json.password, res.salt as any, 64).toString('hex') !== res.password) {
                         ws.send(JSON.stringify({ alert: 'incorrect password' }));
                     } else {
-                        authenticated = res.uid;
+                        authenticated = res.uid as number;
                         const docs = db.prepare('SELECT name, title FROM documents WHERE creator = ?').all(authenticated);
-                        ws.send(JSON.stringify({ alert: 'logged in!', token: mktoken(res.uid), doclist: docs }));
+                        ws.send(JSON.stringify({ alert: 'logged in!', token: mktoken(authenticated), doclist: docs }));
                     }
                 } else if (json.m === 'register') {
                     if (fs.readFileSync('serverdata/register', 'utf-8')[0] === 'y') {
@@ -126,8 +127,8 @@ export function serve() {
                         const pwd = crypto.scryptSync(json.password, salt, 64).toString('hex');
                         try {
                             const res = db.prepare('INSERT INTO accounts (username, password, salt) VALUES (?, ?, ?) RETURNING uid').get(json.username, pwd, salt);
-                            authenticated = res.uid;
-                            ws.send(JSON.stringify({ alert: 'account created!', token: mktoken(res.uid) }));
+                            authenticated = res?.uid as number;
+                            ws.send(JSON.stringify({ alert: 'account created!', token: mktoken(authenticated) }));
                         } catch (e) {
                             if ((e as any).errcode === 2067) {
                                 ws.send(JSON.stringify({ alert: 'that username is already in use' }));
@@ -145,7 +146,7 @@ export function serve() {
                         ws.send(JSON.stringify({ token: '' }));
                     } else {
                         // TODO update token date?
-                        authenticated = res.uid;
+                        authenticated = res.uid as number;
                         const docs = db.prepare('SELECT name, title FROM documents WHERE creator = ?').all(authenticated);
                         ws.send(JSON.stringify({ alert: 'logged in!', doclist: docs }));
                     }

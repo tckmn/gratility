@@ -3,6 +3,7 @@
         "strict": true,
         "target": "es2019",
         "lib": ["dom", "esnext"],
+        "module": "esnext",
         "isolatedModules": true,
         "noEmit": true,
         "skipLibCheck": true
