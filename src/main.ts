@@ -31,4 +31,16 @@ window.addEventListener('load', () => {
 
     document.getElementById('toolbar')?.addEventListener('wheel', e => e.stopPropagation());
 
+    const autohelp = document.getElementById('autohelp');
+    if (localStorage.getItem('autohelp') === 'off') {
+        autohelp.remove();
+    } else {
+        const btn = autohelp.querySelector('button');
+        btn.addEventListener('click', () => {
+            localStorage.setItem('autohelp', 'off');
+            btn.textContent = 'hooray!';
+        });
+        frontend.menu.open('help');
+    }
+
 });

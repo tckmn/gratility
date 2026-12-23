@@ -98,9 +98,101 @@
             </div>
 
             <div data-menu='help'>
-                <div>
-                    <h1>gratility</h1>
-                    <p>hi</p>
+                <div style='width: 100%; max-width: 1000px; align-self: center; overflow-y: scroll'>
+                    <div id='autohelp'>
+                        <p>
+                        <strong>This help menu will appear every time you open gratility</strong>,
+                        until you click the button below indicating you no longer need it.
+                        You can always find this help menu again by clicking the ⚙︎ icon in the bottom left.
+                        </p>
+                        <p><button>I understand everything now</button></p>
+                    </div>
+
+<h1>gratility</h1>
+<p>gratility is an extremely high-powered and modular tool
+for creating grid-based drawings.</p>
+<p>The brief pitch for what distinguishes gratility
+from similar software:</p>
+<ul>
+<li>
+<p>There is a huge collection of customizable tools
+<strong>natively designed for rapid grid-based drawing</strong>.</p>
+</li>
+<li>
+<p>Instead of clicking the mouse to draw,
+<strong>each tool is bound to a keystroke</strong>,
+which you hold while moving the mouse.
+Rapidly switching between many different tools
+is therefore dramatically easier.</p>
+</li>
+<li>
+<p>Tool keybinds are highly customizable
+by way of a <strong>hierarchical set of &quot;toolboxes&quot;</strong>,
+facilitating both short-term temporary bindings
+and long-term switching between different usecases.</p>
+</li>
+<li>
+<p>The <strong>&quot;stamp&quot; feature</strong>
+(inspired by Factorio blueprints)
+makes it very easy to copy/paste repeatedly
+and manipulate copied sets of tiles.</p>
+</li>
+<li>
+<p>Almost everything is <strong>as generic and composable as possible</strong>.
+For example,
+you can bind a key to set a different key to a particular tool;
+there are &quot;metatools&quot; that combine, modify, or otherwise manipulate tools as first-class abstract objects;
+the &quot;Func&quot; tool runs user-provided JavaScript code on a selection;
+and you can place a &quot;subgrid&quot; into a cell that contains an entire gratility drawing
+(nested arbitrarily deeply, of course).</p>
+</li>
+</ul>
+<p>Both <strong>offline editing</strong> and <strong>live gdocs-style collaboration</strong> are supported.
+You can also use gratility as a library
+and embed interactive grids into other webpages.</p>
+<h2>basic usage</h2>
+<p>You will probably be overwhelmed by the sheer quantity of &quot;stuff&quot; available
+upon first seeing gratility.
+The goal of this section is to give you any idea how to do anything.</p>
+<p>Here are some basic operations you can perform
+with the default keybindings,
+which are visible at the top of the sidebar on the left.</p>
+<ul>
+<li>
+<p>Hold either the middle mouse button or the spacebar to move around.</p>
+</li>
+<li>
+<p>Use the scroll wheel to zoom in and out.</p>
+</li>
+<li>
+<p>Press and hold the <span class='pic key'>s</span> key, then move your mouse around, to fill cells of the grid black.</p>
+<ul>
+<li>
+<p>If the cell under your mouse when you press <span class='pic key'>s</span> is already filled, you will instead start erasing filled cells.</p>
+</li>
+<li>
+<p>Simply tapping <span class='pic key'>s</span> will toggle the filled-ness of the cell under your mouse.</p>
+</li>
+</ul>
+</li>
+<li>
+<p>Press and hold the <span class='pic key'>r</span> key, then move your mouse around, to draw lines between centers of cells.</p>
+<ul>
+<li>Again, if the first line you drag is already present, you will start erasing lines.</li>
+</ul>
+</li>
+</ul>
+<p>It may feel odd at first that tools are controlled with the keyboard and mouse in tandem,
+instead of by clicking the mouse.
+However, I find this much more pleasant
+when rapidly working with many different tools,
+as it greatly reduces the number of necessary inputs
+(compared to needing an extra input every time you switch tools --
+or, worse, needing to click once per shaded cell!).
+Of course,
+if you prefer keys to switch tools
+and the mouse button to always be the input method,
+<a href="#">you can configure that too</a>.</p>
                 </div>
             </div>
 
