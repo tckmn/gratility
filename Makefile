@@ -1,6 +1,9 @@
-.PHONY: all
+.PHONY: all help
 
 all: dist/gratility.js dist/gratility.css bin/cmdline.js bin/gratility-lib.js
+
+help: doc/help.md
+	awk -i inplace -v help="$$(cmark --unsafe $<)" '/<!--HELP-->/{print;print help;x=1;next}/<!--PLEH-->/{x=0}!x' dist/*.html
 
 dist/gratility.js: $(wildcard src/*.ts src/*/*.ts)
 	npx esbuild src/main.ts --bundle --target=es2019 --outfile=dist/gratility.js --minify --sourcemap

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang='en'>
+    <head>
+        <meta charset='utf-8'>
+        <meta name='viewport' content='width=device-width'>
+        <title>gratility - help</title>
+        <link rel='stylesheet' type='text/css' href='gratility.css'></link>
+        <!-- <script type='text/javascript' src='gratility.js'></script> -->
+    </head>
+    <body>
+
+                <div style='display: flex; overflow: scroll; justify-content: center'>
+                <div style='width: 100%; max-width: 1000px'>
+                    <div class='helpwarn'>
+                        <p>This help menu is <em>extremely</em> incomplete. Sorry. I'm working on it.</p>
+                        <p>Also, gratility is extremely incomplete (but not as incomplete as its help menu).</p>
+                    </div>
+
+                    <!--HELP-->
+<h1>gratility</h1>
+<p>gratility is an extremely high-powered and modular tool
+for creating grid-based drawings.</p>
+<p>The brief pitch for what distinguishes gratility
+from similar software:</p>
+<ul>
+<li>
+<p>There is a huge collection of customizable tools
+<strong>natively designed for rapid grid-based drawing</strong>.</p>
+</li>
+<li>
+<p>Instead of clicking the mouse to draw,
+<strong>each tool is bound to a keystroke</strong>,
+which you hold while moving the mouse.
+Rapidly switching between many different tools
+is therefore dramatically easier.</p>
+</li>
+<li>
+<p>Tool keybinds are highly customizable
+by way of a <strong>hierarchical set of &quot;toolboxes&quot;</strong>,
+facilitating both short-term temporary bindings
+and long-term switching between different usecases.</p>
+</li>
+<li>
+<p>The <strong>&quot;stamp&quot; feature</strong>
+(inspired by Factorio blueprints)
+makes it very easy to copy/paste repeatedly
+and manipulate copied sets of tiles.</p>
+</li>
+<li>
+<p>Almost everything is <strong>as generic and composable as possible</strong>.
+For example,
+you can bind a key to set a different key to a particular tool;
+there are &quot;metatools&quot; that combine, modify, or otherwise manipulate tools as first-class abstract objects;
+the &quot;Func&quot; tool runs user-provided JavaScript code on a selection;
+and you can place a &quot;subgrid&quot; into a cell that contains an entire gratility drawing
+(nested arbitrarily deeply, of course).</p>
+</li>
+</ul>
+<p>Both <strong>offline editing</strong> and <strong>live gdocs-style collaboration</strong> are supported.
+You can also use gratility as a library
+and embed interactive grids into other webpages.</p>
+<p>100% of gratility's <a href="https://github.com/tckmn/gratility/">source code</a> was written by humans.</p>
+<h2>basic usage</h2>
+<p>You will probably be overwhelmed by the sheer quantity of &quot;stuff&quot; available
+upon first seeing gratility.
+The goal of this section is to give you any idea how to do anything.</p>
+<p>Here are some basic operations you can perform
+with the default keybindings,
+which are visible at the top of the sidebar on the left.
+You can try them out in this small embedded gratility instance,
+or you can <a href='help.html' target='_blank'>open this help page in a new tab</a>
+if you'd prefer to follow along in the real app.</p>
+<p>TODO embedded gratility</p>
+<ul>
+<li>
+<p>Hold either the middle mouse button or the spacebar to move around.</p>
+</li>
+<li>
+<p>Use the scroll wheel to zoom in and out.</p>
+</li>
+<li>
+<p>Press and hold the <span class='pic key'>s</span> key, then move your mouse around, to fill cells of the grid black.</p>
+<ul>
+<li>
+<p>If the cell under your mouse when you press <span class='pic key'>s</span> is already filled, you will instead start erasing filled cells.</p>
+</li>
+<li>
+<p>Simply tapping <span class='pic key'>s</span> will toggle the filled-ness of the cell under your mouse.</p>
+</li>
+</ul>
+</li>
+<li>
+<p>Press and hold the <span class='pic key'>r</span> key, then move your mouse around, to draw lines between centers of cells.</p>
+<ul>
+<li>Again, if the first line you drag is already present, you will start erasing lines.</li>
+</ul>
+</li>
+</ul>
+<p>It may feel odd at first that tools are controlled with the keyboard and mouse in tandem,
+instead of by clicking the mouse.
+However, I find this much more pleasant
+when rapidly working with many different tools,
+as it greatly reduces the number of necessary inputs
+(compared to needing an extra input every time you switch tools --
+or, worse, needing to click once per shaded cell!).
+Of course,
+if you prefer keys to switch tools
+and the mouse button to always be the input method,
+<a href="#">you can configure that too</a>.</p>
+<h2>intermediate usage</h2>
+<p>You will probably want more than the default set of tools.
+Most of the left sidebar displays your <strong>toolboxbox</strong>.
+A toolboxbox is a set of <strong>toolboxes</strong>.
+A toolbox is a set of <strong>tools</strong>.
+Makes sense, huh?</p>
+<p>To interact with any of these things,
+just click on whatever you want to change.
+There's a lot of options,
+but most of them should be pretty self-explanatory.</p>
+<p>A few things deserve some special attention:</p>
+<ul>
+<li>
+<p>The &quot;add tool&quot; menu is somewhat complicated.
+(TODO: explanation, image)</p>
+<p>It should be clear what most tools do from the names,
+but you may want to refer to <a href="#">the full manual</a>
+for individual descriptions
+(particularly the metatools).</p>
+</li>
+<li>
+<p>Keybindings must be unique within toolboxes,
+but you can bind the same key in multiple toolboxes.
+The tool that key activates will be the one in the <em>lowest</em> toolbox.
+So,
+it generally makes sense to put order your toolboxes
+from most generic to most specialized.
+This way,
+when the specialized toolboxes are enabled,
+they can override your &quot;default&quot; keybindings.</p>
+</li>
+<li>
+<p>You can quickly toggle toolboxes between enabled and disabled
+by clicking on them with the middle mouse button.</p>
+</li>
+</ul>
+<p>Currently,
+the easiest way to reorder tools or toolboxes
+is by manually editing the text under &quot;import/export&quot;.
+(There will be a better way someday.)</p>
+<p>TODO: explain stamps somewhere</p>
+<h2>advanced usage</h2>
+<p>TODO</p>
+<h1>full manual</h1>
+                    <!--PLEH-->
+
+                </div>
+                </div>
+
+        <div id='alerts'></div>
+    </body>
+</html>
