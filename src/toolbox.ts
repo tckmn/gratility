@@ -160,7 +160,7 @@ export class Toolbox {
             e.preventDefault();
             this.showMenu(e);
         });
-        container.addEventListener('contextmenu', e => {
+        cont.addEventListener('contextmenu', e => {
             e.preventDefault();
             this.showMenu(e);
         });
