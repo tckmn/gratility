@@ -19,23 +19,21 @@ export default class CopyTool extends Tool.SelectTool {
 
         const stamp = new Array<Data.Item>();
 
-        let shouldBreak = false;
         for (let x = sx; x <= tx; ++x) {
             for (let y = sy; y <= ty; ++y) {
                 const n = Data.encode(x, y);
                 const hc = g.data.halfcells.get(n);
                 if (hc !== undefined) {
                     stamp.push(...hc.values().map((t) => {
-                        if (this.isCut) {
-                            shouldBreak = true;
-                            g.data.add(new Data.Change(n, t, undefined, true));
-                        }
+                        if (this.isCut) g.data.add(new Data.Change(n, t, undefined, true));
                         return new Data.Item(n, t);
                     }));
                 }
             }
         }
-        if (shouldBreak) g.data.breakLink();
+
+        // fine to do this even on a cut, because the last change should never have linked set anyway
+        g.data.breakLink();
 
         g.stamp.add(stamp);
     }
