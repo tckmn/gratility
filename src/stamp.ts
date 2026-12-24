@@ -65,7 +65,7 @@ export class Stamp {
         const bgcolor = kwargs.bgcolor ?? '#fff';
         const imgpad = kwargs.imgpad ?? 1;
         const grid = kwargs.grid ?? true;
-        const gridpad = kwargs.imgpad ?? 0;
+        const gridpad = kwargs.gridpad ?? 0;
         const fit = kwargs.fit;
         const fullcells = kwargs.fullcells ?? true;
 
