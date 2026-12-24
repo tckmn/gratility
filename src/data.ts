@@ -787,7 +787,8 @@ export class DataManager {
 
     public breakLink() {
         if (this.frozen) return;
-        this.history[this.histpos-1].linked = false;
+        // tbh idk why this check fails sometimes but it does
+        if (this.histpos-1 >= 0) this.history[this.histpos-1].linked = false;
     }
 
     public undo(isUndo: boolean) {
