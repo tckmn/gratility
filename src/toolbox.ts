@@ -416,6 +416,8 @@ export class Toolboxbox {
         group.append(tm.item('copy', 'Copy', () => () => new Tools.CopyTool(false)));
         group.append(tm.item('cut', 'Cut', () => () => new Tools.CopyTool(true)));
         group.append(tm.item('paste', 'Paste', () => () => new Tools.PasteTool()));
+        group.append(tm.item('stampnext', 'Next stamp', () => () => new Tools.StampnavTool(1)));
+        group.append(tm.item('stampprev', 'Prev stamp', () => () => new Tools.StampnavTool(-1)));
         group.append(tm.item('flip', 'Flip', (param) => {
             const direction = param.multi('direction', [
                 ['\u00a0↔\u00a0', 0],

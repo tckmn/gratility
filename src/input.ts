@@ -315,7 +315,7 @@ export class ParamSource {
         const setval = (tbind: number | string | boolean | undefined) => (p.hook(val = tbind), el.value = tbind === undefined ? '' : new Toolbox.Bind(tbind).describe());
         el.addEventListener('pointerdown', e => { if (e.button !== 0) e.preventDefault(); setval(e.button); });
         el.addEventListener('keydown', e => { e.preventDefault(); setval(e.key); });
-        el.addEventListener('wheel', e => { e.preventDefault(); setval(e.deltaY < 0); });
+        el.addEventListener('wheel', e => { e.preventDefault(); setval(e.deltaY < 0); }, { passive: false });
         el.addEventListener('paste', e => e.preventDefault());
         el.addEventListener('contextmenu', e => e.preventDefault());
         return p;

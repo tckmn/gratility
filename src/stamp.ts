@@ -160,20 +160,29 @@ export class StampManager {
     }
 
     private redraw() {
-        const stamp = this.stamps[this.stamppos];
-        this.image.stamps.replaceChildren(...stamp.cells.map(cell => {
-            const [x, y] = Data.decode(cell.n);
-            return cell.tile.draw(x - stamp.xoff, y - stamp.yoff);
-        }));
+        const stamp = this.current();
+        if (stamp === undefined) {
+            this.image.stamps.replaceChildren();
+        } else {
+            this.image.stamps.replaceChildren(...stamp.cells.map(cell => {
+                const [x, y] = Data.decode(cell.n);
+                return cell.tile.draw(x - stamp.xoff, y - stamp.yoff);
+            }));
+        }
     }
 
     public current(): Stamp | undefined {
         return this.stamppos >= 0 && this.stamppos < this.stamps.length ? this.stamps[this.stamppos] : undefined;
     }
 
+    public nav(dir: number) {
+        this.stamppos = Math.max(0, Math.min(this.stamps.length, this.stamppos + dir));
+        this.redraw();
+    }
+
     public deselect() {
         this.stamppos = this.stamps.length;
-        this.image.stamps.replaceChildren();
+        this.redraw();
     }
 
     public onmove(x: number, y: number) {

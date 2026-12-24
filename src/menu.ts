@@ -354,6 +354,7 @@ export default class MenuManager {
         });
 
         menuevents.set('addtool-bindwheel', (manager: MenuManager, menu: Menu, e: WheelEvent, target: HTMLInputElement) => {
+            e.preventDefault();
             setres(new Toolbox.Bind(e.deltaY < 0), target);
         });
 
@@ -462,7 +463,7 @@ export default class MenuManager {
                             const [k, v] = ev.split('=');
                             ipt.addEventListener(k, e => {
                                 this.menuevent(menu, v, e, ipt);
-                            });
+                            }, { passive: false });
                         }
                     }
 
