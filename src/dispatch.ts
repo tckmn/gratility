@@ -111,12 +111,14 @@ export class Dispatch {
 
         const wh = (e: WheelEvent) => {
             if (this.isDisabled()) return;
+            e.preventDefault();
+            if (e.deltaY === 0) return;
             const t = gf.toolbox.wheelTools.get(e.deltaY < 0);
             if (t === undefined) return;
             t[1].ondown(lastX, lastY, gb, { keyeater: this.keyeater, toolbox: t[0], frontend: gf });
             t[1].onup(gb);
         };
-        page.addEventListener('wheel', wh);
+        page.addEventListener('wheel', wh, { passive: false });
 
         this.cleanup = () => {
             page.removeEventListener('keydown', kd);
