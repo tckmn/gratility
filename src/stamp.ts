@@ -23,11 +23,12 @@ export class Stamp {
 
             const pre = data.halfcells.get(newn)?.get(cell.tile.layer);
             if (pre !== cell.tile) { // TODO don't think ref equality is correct here, but neither is eq()
-                const ch = new Data.Change(newn, pre, cell.tile, i !== this.cells.length-1);
+                const ch = new Data.Change(newn, pre, cell.tile, true);
                 if (noUndo) data.perform(ch);
                 else data.add(ch);
             }
         }
+        data.breakLink();
     }
 
     public reflect(isHorizontal: boolean): Stamp {
