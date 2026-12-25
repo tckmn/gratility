@@ -18,7 +18,12 @@ kc::copy:
 kd::cut:
 kv::paste:
 w1::zoomin:
-w0::zoomout:`;
+w0::zoomout:
+kShift::tap:["toolbox:\\"main.shift\\",1"],["toolbox:\\"main.shift\\",-1"]
+:
+-main.shift
+w1::stampnext:
+w0::stampprev:`;
 
 function onesplit(s: string, delim: string): [string, string | undefined] {
     const parts = s.split(delim);
