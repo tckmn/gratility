@@ -86,7 +86,11 @@ section#toolbar {
             font-family: monospace;
         }
         > div#filesetting {
-            display: none;
+            // TODO: earlier i made this menu only show when there's a file open,
+            // but now there's other stuff in the menu so i want to show it always
+            // this will eventually either be removed or restored
+            // TODO: "copy link" should be hidden when there's no file though
+            // display: none;
             border-left: 1px dashed #888;
         }
         &.setting > div#filesetting { display: block; }
