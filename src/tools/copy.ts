@@ -32,10 +32,11 @@ export default class CopyTool extends Tool.SelectTool {
             }
         }
 
-        // fine to do this even on a cut, because the last change should never have linked set anyway
-        g.data.breakLink();
-
-        g.stamp.add(stamp);
+        if (stamp.length) {
+            // fine to do this even on a copy, because the last change should never have linked set anyway
+            g.data.breakLink();
+            g.stamp.add(stamp);
+        } else g.stamp.deselect();
     }
 
 }
