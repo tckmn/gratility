@@ -24,7 +24,7 @@ export class FileManager {
     private currentDocument: Schema | undefined = undefined;
     // this is meaningful exactly when currentDocument is LOCAL (and in that case should always be string)
     // maybe there is some type theoretic nonsense to be done here,
-    // i really just wnat a dependent type
+    // i really just want a dependent type
     private localName: string | undefined = undefined;
 
     public localFiles: Array<[string, string]> = [];
