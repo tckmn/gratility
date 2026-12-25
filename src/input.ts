@@ -200,8 +200,12 @@ export class ParamSource {
         const children: Array<HTMLButtonElement> = [];
 
         // TODO error handling?
+        // lol this is unfortunately awkward because of generics and type theory
         const p = this.param(() => readFunc(
-            children.filter(ch => ch.classList.contains('active')).map((_, i) => options[i][1])
+            children
+            .map((ch, i) => ch.classList.contains('active') ? i : undefined)
+            .filter(i => i !== undefined)
+            .map(i => options[i][1])
         ), u => {
             const arr = writeFunc(u);
             for (let i = 0; i < options.length; ++i) {
