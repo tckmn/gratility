@@ -456,11 +456,19 @@ export class Toolboxbox {
         group.append(tm.item('bind', 'Bind', (param) => {
             const name = param.text('toolbox');
             const binding = param.binding('binding');
-            const action = param.subtool('action', this);
+            const action = param.subtool('action', this); // TODO not multi
             return () => {
                 if (binding.val === undefined) { Courier.alert('please pick a binding to bind to'); return; }
                 if (action.val.length === 0) { Courier.alert('please pick an action to bind to'); return; }
                 return new Tools.BindTool(this, name.val, new Bind(binding.val), action.val[0], this.toolMenu.parse(action.val[0]));
+            };
+        }, 'natwidth'));
+        group.append(tm.item('tap', 'Tap', (param) => {
+            const down = param.subtool('on press', this); // TODO not multi
+            const up = param.subtool('on release', this); // TODO not multi
+            return () => {
+                if (down.val.length === 0 && up.val.length === 0) { Courier.alert('please specify at least one of press or release'); return; }
+                return new Tools.TapTool(this.toolMenu.parse(down.val[0]), this.toolMenu.parse(up.val[0]));
             };
         }, 'natwidth'));
 

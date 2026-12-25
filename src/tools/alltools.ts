@@ -11,6 +11,7 @@ export { default as ShapeTool     } from './shape.js';
 export { default as StampnavTool  } from './stampnav.js';
 export { default as SubgridTool   } from './subgrid.js';
 export { default as SurfaceTool   } from './surface.js';
+export { default as TapTool       } from './tap.js';
 export { default as TextTool      } from './text.js';
 export { default as TransformTool } from './transform.js';
 export { default as UndoTool      } from './undo.js';
