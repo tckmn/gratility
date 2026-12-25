@@ -34,32 +34,17 @@ export class Stamp {
         data.breakLink();
     }
 
-    private transform(fn: (x: number, y: number) => [number, number]): Stamp {
-        const [ax, ay] = fn(this.xmin, this.ymin);
-        const [bx, by] = fn(this.xmax, this.ymax);
+    public transform(xx: number, xy: number, yx: number, yy: number): Stamp {
+        const ax = this.xmin*xx + this.ymin*xy,
+              ay = this.xmin*yx + this.ymin*yy,
+              bx = this.xmax*xx + this.ymax*xy,
+              by = this.xmax*yx + this.ymax*yy;
         return new Stamp(this.cells.map(cell => {
             const [x, y] = Data.decode(cell.n);
-            const [nx, ny] = fn(x - this.xoff, y - this.yoff);
-            return new Data.Item(Data.encode(nx + this.xoff, ny + this.yoff), cell.tile);
+            const nx = (x-this.xoff)*xx + (y-this.yoff)*xy;
+            const ny = (x-this.xoff)*yx + (y-this.yoff)*yy;
+            return new Data.Item(Data.encode(nx+this.xoff, ny+this.yoff), cell.tile);
         }), this.xoff, this.yoff, Math.min(ax, bx), Math.min(ay, by), Math.max(ax, bx), Math.max(ay, by));
-    }
-
-    public reflect(isHorizontal: boolean): Stamp {
-        return this.transform((x, y) => [isHorizontal ? -x : x, isHorizontal ? y : -y]);
-    }
-
-    public reflectDiag(isMain: boolean): Stamp {
-        const mult = isMain ? 1 : -1;
-        return this.transform((x, y) => [mult*y, mult*x]);
-    }
-
-    public rotate(isLeft: boolean): Stamp {
-        const xmult = isLeft ? 1 : -1, ymult = isLeft ? -1 : 1;
-        return this.transform((x, y) => [xmult*y, ymult*x]);
-    }
-
-    public rotate180(): Stamp {
-        return this.transform((x, y) => [-x, -y]);
     }
 
     public toSVG(kwargs: any = {}) {
@@ -151,10 +136,10 @@ export class StampManager {
         this.redraw();
     }
 
-    public transform(fn: (s: Stamp) => Stamp) {
+    public transform(xx: number, xy: number, yx: number, yy: number) {
         const stamp = this.current();
         if (stamp !== undefined) {
-            this.stamps[this.stamppos] = fn(stamp);
+            this.stamps[this.stamppos] = stamp.transform(xx, xy, yx, yy);
             this.redraw();
         }
     }
