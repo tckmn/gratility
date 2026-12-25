@@ -151,10 +151,9 @@ export class StampManager {
     }
 
     public transform(fn: (s: Stamp) => Stamp) {
-        const stamp = this.stamps.pop();
+        const stamp = this.current();
         if (stamp !== undefined) {
-            this.stamps.push(fn(stamp));
-            this.stamppos = this.stamps.length-1;
+            this.stamps[this.stamppos] = fn(stamp);
             this.redraw();
         }
     }
