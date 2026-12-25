@@ -192,7 +192,7 @@ export class ParamSource {
     }
 
     // TODO repetition here and multiAny kinda sucks
-    public multi<T>(name: string, options: Array<[string, T]>): Param<T> {
+    public multi<T>(name: string, options: Array<[string | SVGElement, T]>): Param<T> {
         const multisel = this.el('span', name, 'span');
         multisel.classList.add('multisel');
         const children: Array<HTMLButtonElement> = [];
@@ -203,7 +203,8 @@ export class ParamSource {
 
         for (const opt of options) {
             const el = document.createElement('button');
-            el.textContent = opt[0];
+            if (typeof opt[0] === 'string') el.textContent = opt[0];
+            else el.append(opt[0]);
             el.addEventListener('click', () => {
                 for (const ch of children) ch.classList.remove('active');
                 el.classList.toggle('active');

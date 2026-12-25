@@ -31,3 +31,15 @@ export function poly(parent: Element | undefined, sides: number, star: boolean, 
         ...attrs
     });
 }
+
+export function fliparrow(rot: number): SVGElement {
+    return draw(undefined, 'svg', {
+        viewBox: '-10 -10 20 20',
+        width: '1rem', height: '1rem',
+        class: 'selicon',
+        children: [draw(undefined, 'use', {
+            transform: `rotate(${rot})`,
+            href: '#fliparrow'
+        })]
+    });
+}

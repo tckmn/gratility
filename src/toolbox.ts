@@ -4,6 +4,7 @@ import * as Data from './data.js';
 import * as Gratility from './gratility.js';
 import * as Courier from './courier.js';
 import * as Input from './input.js';
+import * as Draw from './draw.js';
 
 const DEFAULT_TOOLS = `*main
 m1::pan:
@@ -429,10 +430,10 @@ export class Toolboxbox {
         group.append(tm.item('stampprev', 'Prev stamp', () => () => new Tools.StampnavTool(-1)));
         group.append(tm.item('flip', 'Flip', (param) => {
             const direction = param.multi('direction', [
-                ['\u00a0↔\u00a0', 0],
-                ['\u00a0↕\u00a0', 1],
-                ['\u00a0⤡\u00a0', 2],
-                ['\u00a0⤢\u00a0', 3]
+                [Draw.fliparrow(45), 0],
+                [Draw.fliparrow(135), 1],
+                [Draw.fliparrow(90), 2],
+                [Draw.fliparrow(0), 3]
             ]);
             return () => new Tools.TransformTool(direction.val);
         }, 'natwidth'));
