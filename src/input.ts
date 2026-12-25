@@ -15,9 +15,10 @@ export class Param<T> {
     public setFromJSON(t: T) { this.val = t; }
 
     public save(): string { return JSON.stringify(this.readFunc()); }
-    public load(t: T) { this.writeFunc(t); this.hook(t); }
+    public load(t: T) { this.writeFunc(t); this.hook(t); } // TODO uh should this set val
 
     public hook: (t: T) => void = () => {};
+    public callHook() { this.hook(this.readFunc()); }
 }
 
 export function makeGroup(cont: HTMLElement, name: string) {
@@ -191,61 +192,46 @@ export class ParamSource {
         return ret;
     }
 
-    // TODO repetition here and multiAny kinda sucks
-    public multi<T>(name: string, options: Array<[string | SVGElement, T]>): Param<T> {
+    private multiSub<T, U>(name: string, options: Array<[string | SVGElement, T]>,
+                          readFunc: (ts: T[]) => U, writeFunc: (u: U) => T[],
+                          isSingle: boolean): Param<U> {
         const multisel = this.el('span', name, 'span');
         multisel.classList.add('multisel');
         const children: Array<HTMLButtonElement> = [];
-        let val = options[0][1];
 
         // TODO error handling?
-        const p = this.param(() => val, t => children[options.findIndex(o => o[1] === t)].click());
+        const p = this.param(() => readFunc(
+            children.filter(ch => ch.classList.contains('active')).map((_, i) => options[i][1])
+        ), u => {
+            const arr = writeFunc(u);
+            for (let i = 0; i < options.length; ++i) {
+                children[i].classList.toggle('active', arr.includes(options[i][1]));
+            }
+        });
 
         for (const opt of options) {
             const el = document.createElement('button');
             if (typeof opt[0] === 'string') el.textContent = opt[0];
             else el.append(opt[0]);
             el.addEventListener('click', () => {
-                for (const ch of children) ch.classList.remove('active');
+                if (isSingle) for (const ch of children) ch.classList.remove('active');
                 el.classList.toggle('active');
-                p.hook(val = opt[1]);
+                p.callHook();
             });
             multisel.append(el);
             children.push(el);
         }
 
         children[0].classList.add('active');
-
         return p;
     }
 
-    public multiAny<T>(name: string, options: Array<[string, T]>): Param<T[]> {
-        const multisel = this.el('span', name, 'span');
-        multisel.classList.add('multisel');
-        const children: Array<HTMLButtonElement> = [];
-        let val = [options[0][1]];
+    public multi<T>(name: string, options: Array<[string | SVGElement, T]>): Param<T> {
+        return this.multiSub(name, options, xs => xs[0], x => [x], true);
+    }
 
-        for (const opt of options) {
-            const el = document.createElement('button');
-            el.textContent = opt[0];
-            el.addEventListener('click', () => {
-                el.classList.toggle('active');
-                val = children
-                    .map((ch, i) => ch.classList.contains('active') ? options[i][1] : undefined)
-                    .filter(x => x !== undefined);
-            });
-            multisel.append(el);
-            children.push(el);
-        }
-
-        children[0].classList.add('active');
-
-        return this.param(() => val, arr => {
-            val = arr;
-            for (let i = 0; i < options.length; ++i) {
-                children[i].classList.toggle('active', arr.includes(options[i][1]));
-            }
-        });
+    public multiAny<T>(name: string, options: Array<[string | SVGElement, T]>): Param<T[]> {
+        return this.multiSub(name, options, xs => xs, xs => xs, false);
     }
 
     public subtool(name: string, toolbox: Toolbox.Toolboxbox): Param<string[]> {
