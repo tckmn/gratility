@@ -13,6 +13,7 @@ export { default as SubgridTool   } from './subgrid.js';
 export { default as SurfaceTool   } from './surface.js';
 export { default as TapTool       } from './tap.js';
 export { default as TextTool      } from './text.js';
+export { default as ToolboxTool   } from './toolbox.js';
 export { default as TransformTool } from './transform.js';
 export { default as UndoTool      } from './undo.js';
 export { default as WallTool      } from './wall.js';

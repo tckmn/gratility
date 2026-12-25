@@ -463,6 +463,17 @@ export class Toolboxbox {
                 return new Tools.BindTool(this, name.val, new Bind(binding.val), action.val[0], this.toolMenu.parse(action.val[0]));
             };
         }, 'natwidth'));
+        group.append(tm.item('toolbox', 'Toolbox', (param) => {
+            const name = param.text('toolbox');
+            const action = param.multi('action', [
+                ['toggle', 0],
+                ['enable', 1],
+                ['disable', -1],
+            ]);
+            return () => {
+                return new Tools.ToolboxTool(this, name.val, action.val);
+            };
+        }, 'natwidth'));
         group.append(tm.item('tap', 'Tap', (param) => {
             const down = param.subtool('on press', this); // TODO not multi
             const up = param.subtool('on release', this); // TODO not multi
