@@ -19,6 +19,10 @@ kd::cut:
 kv::paste:
 w1::zoomin:
 w0::zoomout:
+k\\::flip:0
+k-::flip:1
+k]::rotate:11
+k[::rotate:10
 kShift::tap:["toolbox:\\"main.shift\\",1"],["toolbox:\\"main.shift\\",-1"]
 :
 -main.shift
