@@ -5,6 +5,9 @@ import Image from './image.js';
 
 export class Stamp {
     // ideally this shouldn't be outside world exposed
+    // (xoff, yoff) is the center of the stamp in world coordinates
+    // (xmin, ymin) is the top left corner of the stamp in local coordinates
+    // i.e. (xoff+xmin, yoff+ymin) is the actual coordinate of the top left
     public constructor(
         public cells: Array<Data.Item>,
         public xoff: number,
@@ -39,10 +42,10 @@ export class Stamp {
                 isHorizontal ? y : 2*this.yoff - y);
             return new Data.Item(newn, cell.tile);
         }), this.xoff, this.yoff,
-            isHorizontal ? 2*this.xoff - this.xmin : this.xmin,
-            isHorizontal ? 2*this.xoff - this.xmax : this.xmax,
-            isHorizontal ? this.ymin : 2*this.yoff - this.ymin,
-            isHorizontal ? this.ymax : 2*this.yoff - this.ymax);
+            isHorizontal ? -this.xmax : this.xmin,
+            isHorizontal ? -this.xmin : this.xmax,
+            isHorizontal ? this.ymin : -this.ymax,
+            isHorizontal ? this.ymax : -this.ymin);
     }
 
     public rotate(isLeft: boolean): Stamp {
@@ -54,11 +57,10 @@ export class Stamp {
                 this.yoff + ymult*(x - this.xoff));
             return new Data.Item(newn, cell.tile);
         }), this.xoff, this.yoff,
-            isLeft ? this.xoff + xmult*(this.ymin - this.yoff) : this.xoff + xmult*(this.ymax - this.yoff),
-            isLeft ? this.xoff + xmult*(this.ymax - this.yoff) : this.xoff + xmult*(this.ymin - this.yoff),
-            isLeft ? this.yoff + ymult*(this.xmax - this.xoff) : this.yoff + ymult*(this.xmin - this.xoff),
-            isLeft ? this.yoff + ymult*(this.xmin - this.xoff) : this.yoff + ymult*(this.xmax - this.xoff));
-        // TODO ^ these might be wrong
+            isLeft ? xmult*this.ymin : xmult*this.ymax,
+            isLeft ? xmult*this.ymax : xmult*this.ymin,
+            isLeft ? ymult*this.xmax : ymult*this.xmin,
+            isLeft ? ymult*this.xmin : ymult*this.xmax);
     }
 
     public toSVG(kwargs: any = {}) {
