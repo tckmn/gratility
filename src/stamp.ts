@@ -34,33 +34,32 @@ export class Stamp {
         data.breakLink();
     }
 
-    public reflect(isHorizontal: boolean): Stamp {
+    private transform(fn: (x: number, y: number) => [number, number]): Stamp {
+        const [ax, ay] = fn(this.xmin, this.ymin);
+        const [bx, by] = fn(this.xmax, this.ymax);
         return new Stamp(this.cells.map(cell => {
             const [x, y] = Data.decode(cell.n);
-            const newn = Data.encode(
-                isHorizontal ? 2*this.xoff - x : x,
-                isHorizontal ? y : 2*this.yoff - y);
-            return new Data.Item(newn, cell.tile);
-        }), this.xoff, this.yoff,
-            isHorizontal ? -this.xmax : this.xmin,
-            isHorizontal ? -this.xmin : this.xmax,
-            isHorizontal ? this.ymin : -this.ymax,
-            isHorizontal ? this.ymax : -this.ymin);
+            const [nx, ny] = fn(x - this.xoff, y - this.yoff);
+            return new Data.Item(Data.encode(nx + this.xoff, ny + this.yoff), cell.tile);
+        }), this.xoff, this.yoff, Math.min(ax, bx), Math.min(ay, by), Math.max(ax, bx), Math.max(ay, by));
+    }
+
+    public reflect(isHorizontal: boolean): Stamp {
+        return this.transform((x, y) => [isHorizontal ? -x : x, isHorizontal ? y : -y]);
+    }
+
+    public reflectDiag(isMain: boolean): Stamp {
+        const mult = isMain ? 1 : -1;
+        return this.transform((x, y) => [mult*y, mult*x]);
     }
 
     public rotate(isLeft: boolean): Stamp {
         const xmult = isLeft ? 1 : -1, ymult = isLeft ? -1 : 1;
-        return new Stamp(this.cells.map(cell => {
-            const [x, y] = Data.decode(cell.n);
-            const newn = Data.encode(
-                this.xoff + xmult*(y - this.yoff),
-                this.yoff + ymult*(x - this.xoff));
-            return new Data.Item(newn, cell.tile);
-        }), this.xoff, this.yoff,
-            isLeft ? xmult*this.ymin : xmult*this.ymax,
-            isLeft ? xmult*this.ymax : xmult*this.ymin,
-            isLeft ? ymult*this.xmax : ymult*this.xmin,
-            isLeft ? ymult*this.xmin : ymult*this.xmax);
+        return this.transform((x, y) => [xmult*y, ymult*x]);
+    }
+
+    public rotate180(): Stamp {
+        return this.transform((x, y) => [-x, -y]);
     }
 
     public toSVG(kwargs: any = {}) {
