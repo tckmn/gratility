@@ -10,41 +10,87 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-
 const WRANGLER_INTERVAL = 1000 * 10;
 const WRANGLER_TIMEOUT = 1000 * 60 * 30;
 
+class FileState {
+    public clients: Set<WebSocket> = new Set();
+    public data: Data.DataManager | undefined = new Data.DataManager();
+
+    constructor(private readonly name: string, public updated: number, client: WebSocket) {
+        this.loadFromFile();
+        this.addClient(client);
+    }
+
+    public addClient(client: WebSocket) {
+        this.clients.add(client);
+        this.sendInitialMessage(client);
+    }
+
+    public delClient(client: WebSocket) {
+        this.clients.delete(client);
+    }
+
+    public sendInitialMessage(client: WebSocket) {
+        client.send(Data.serializeStamp(this.getData().listcells()));
+    }
+
+    public gc() {
+        this.data = undefined;
+    }
+
+    // invariant: only called when data is not undefined
+    private loadFromFile() {
+        Stamp.unsafeWrap(Data.deserializeStamp(new Uint8Array(fs.readFileSync(`serverdata/files/${this.name}`)))).apply(this.data!, 0, 0, true);
+    }
+
+    public getData() {
+        if (this.data === undefined) {
+            this.data = new Data.DataManager();
+            this.loadFromFile();
+        }
+        return this.data;
+    }
+}
+
 class DataWrangler {
-    private datas: Map<string, [number, Data.DataManager]> = new Map();
+    private states: Map<string, FileState> = new Map();
     private lastUpdate: number = Date.now();
     constructor() { setInterval(() => this.upkeep(), WRANGLER_INTERVAL); }
 
-    public get(name: string): [number, Data.DataManager] | undefined {
-        const entry = this.datas.get(name);
+    public get(client: WebSocket, name: string): FileState | undefined {
+        const entry = this.states.get(name);
         if (entry === undefined) {
             if (!UUID_REGEX.test(name)) return undefined;
             try {
-                const data: [number, Data.DataManager] = [this.lastUpdate, new Data.DataManager()];
-                Stamp.unsafeWrap(Data.deserializeStamp(new Uint8Array(fs.readFileSync(`serverdata/files/${name}`)))).apply(data[1], 0, 0, true);
-                this.datas.set(name, data);
-                return data;
+                const state = new FileState(name, this.lastUpdate, client);
+                this.states.set(name, state);
+                return state;
             } catch {
                 return undefined;
             }
         } else {
+            entry.addClient(client);
             return entry;
         }
     }
 
-    public create(name: string): [number, Data.DataManager] {
-        const data: [number, Data.DataManager] = [Date.now(), new Data.DataManager()];
-        this.datas.set(name, data);
-        return data;
+    public create(client: WebSocket, name: string): FileState {
+        const state = new FileState(name, Date.now(), client);
+        this.states.set(name, state);
+        return state;
     }
 
     public upkeep() {
         const now = Date.now();
-        for (const [name, entry] of this.datas) {
-            if (entry[0] > this.lastUpdate) {
-                fs.writeFileSync(`serverdata/files/${name}`, Data.serializeStamp(entry[1].listcells()));
-            } else if (entry[0] < now - WRANGLER_TIMEOUT) {
-                this.datas.delete(name); // this feels wrong but should be safe
+        for (const [name, state] of this.states) {
+            if (state.updated > this.lastUpdate) {
+                if (state.data === undefined) {
+                    console.error("BAD: gc'd dirty state??");
+                } else {
+                    fs.writeFileSync(`serverdata/files/${name}`, Data.serializeStamp(state.data.listcells()));
+                }
+            } else if (state.clients.size === 0) {
+                this.states.delete(name);
+            } else if (state.updated < now - WRANGLER_TIMEOUT) {
+                state.gc();
             }
         }
         this.lastUpdate = now;
@@ -54,7 +100,6 @@ class DataWrangler {
 export function serve() {
 
     const wrangler = new DataWrangler();
-    let data: [number, Data.DataManager] | undefined;
     const wss = new WebSocketServer({ port: +fs.readFileSync('serverdata/port', 'utf-8') });
 
     const db = new sqlite.DatabaseSync('serverdata/db');
@@ -91,22 +136,27 @@ export function serve() {
     };
 
     wss.on('connection', (ws) => {
-        ws.on('error', console.error);
         let authenticated: number | undefined = undefined;
+        let state: FileState | undefined = undefined;
 
-        ws.on('message', function message(msg, isBinary) {
+        ws.on('close', () => state?.delClient(ws));
+        ws.on('error', err => { state?.delClient(ws); console.error(err); });
+
+        ws.on('message', (msg, isBinary) => {
             if (isBinary) {
-                if (data !== undefined) {
+                if (state !== undefined) {
                     for (const ch of Data.deserializeChanges(msg as Buffer<ArrayBuffer>)) {
-                        data[1].add(ch);
+                        state.getData().add(ch);
                     }
-                    wss.clients.forEach(client => {
+                    state.clients.forEach(client => {
                         if (client !== ws && client.readyState === WebSocket.OPEN) {
                             client.send(msg, { binary: true });
                         }
                     });
-                    data[0] = Date.now();
-                } // TODO do something otherwise?
+                    state.updated = Date.now();
+                } else {
+                    ws.send(JSON.stringify({ alert: 'received change with no state??' }));
+                }
             } else {
                 // TODO types with sql are awful, surely there's a better way?
                 const json = JSON.parse(msg as unknown as string);
@@ -151,10 +201,12 @@ export function serve() {
                         ws.send(JSON.stringify({ alert: 'logged in!', doclist: docs }));
                     }
                 } else if (json.m === 'open') {
-                    data = wrangler.get(json.name);
-                    if (data === undefined) ws.send(JSON.stringify({ alert: 'server file does not exist', cbfail: true }));
-                    else ws.send(Data.serializeStamp(data[1].listcells()));
+                    // TODO delClient logic here has to match revert() on frontend
+                    state?.delClient(ws);
+                    state = wrangler.get(ws, json.name);
+                    if (state === undefined) ws.send(JSON.stringify({ alert: 'server file does not exist', cbfail: true }));
                 } else if (json.m === 'new') {
+                    state?.delClient(ws);
                     if (authenticated === undefined) ws.send(JSON.stringify({ alert: 'you must be logged in to create a server file', cbfail: true }));
                     else if (!json.title) ws.send(JSON.stringify({ alert: 'please provide a title', cbfail: true }));
                     else if (!json.name || !UUID_REGEX.test(json.name)) ws.send(JSON.stringify({ alert: 'misbehaving client?', cbfail: true }));
@@ -172,8 +224,7 @@ export function serve() {
                         // kinda weird control flow cuz don't want errors here to be caught
                         // TODO update doclist
                         if (succeeded) {
-                            data = wrangler.create(json.name);
-                            ws.send(Data.serializeStamp(data[1].listcells()));
+                            state = wrangler.create(ws, json.name);
                         }
                     }
                 }
