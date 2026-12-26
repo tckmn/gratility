@@ -146,7 +146,7 @@ export function serve() {
             if (isBinary) {
                 if (state !== undefined) {
                     for (const ch of Data.deserializeChanges(msg as Buffer<ArrayBuffer>)) {
-                        state.getData().add(ch);
+                        state.getData().perform(ch);
                     }
                     state.clients.forEach(client => {
                         if (client !== ws && client.readyState === WebSocket.OPEN) {
