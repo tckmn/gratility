@@ -28,7 +28,7 @@ class LocalFile extends CurrentFile {
     constructor(
         private readonly data: Data.DataManager,
         private readonly db: IDBDatabase,
-        public readonly localName: string
+        private readonly localName: string
     ) { super(); }
     private save() {
         const tr = this.db.transaction(['docs'], 'readwrite');
@@ -63,7 +63,8 @@ class ServerFile extends CurrentFile {
     constructor(
         private readonly data: Data.DataManager,
         private readonly ws: WebSocket,
-        public readonly cb: (_: boolean) => void) { super(); }
+        private readonly cb: (_: boolean) => void
+    ) { super(); }
     recv(change: Data.Change) {
         this.ws.send(Data.serializeChanges([change]));
     }
