@@ -128,7 +128,7 @@ menuevents.set('file-open', (manager: MenuManager, menu: Menu) => {
         const e = document.createElement('div');
         e.innerText = t;
         e.addEventListener('click', () => {
-            file.open(new File.File(File.Schema.LOCAL, s, t));
+            file.open(new File.Filename(File.Schema.LOCAL, s, t));
             manager.close();
         });
         localList.appendChild(e);
@@ -140,7 +140,7 @@ menuevents.set('file-open', (manager: MenuManager, menu: Menu) => {
         const e = document.createElement('div');
         e.innerText = t;
         e.addEventListener('click', () => {
-            file.open(new File.File(File.Schema.SERVER, s, t));
+            file.open(new File.Filename(File.Schema.SERVER, s, t));
             manager.close();
         });
         serverList.appendChild(e);
@@ -148,12 +148,12 @@ menuevents.set('file-open', (manager: MenuManager, menu: Menu) => {
 });
 
 menuevents.set('file-newlocal', (manager: MenuManager, menu: Menu) => {
-    manager.gb.data.file?.open(new File.File(File.Schema.LOCAL, '', (menu.inputs.get('newlocaltitle') as HTMLInputElement).value), true);
+    manager.gb.data.file?.open(new File.Filename(File.Schema.LOCAL, '', (menu.inputs.get('newlocaltitle') as HTMLInputElement).value), true);
     manager.close();
 });
 
 menuevents.set('file-newserver', (manager: MenuManager, menu: Menu) => {
-    manager.gb.data.file?.open(new File.File(File.Schema.SERVER, '', (menu.inputs.get('newservertitle') as HTMLInputElement).value), true);
+    manager.gb.data.file?.open(new File.Filename(File.Schema.SERVER, '', (menu.inputs.get('newservertitle') as HTMLInputElement).value), true);
     manager.close();
 });
 

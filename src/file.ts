@@ -4,28 +4,75 @@ import * as Stamp from './stamp.js';
 
 export enum Schema { LOCAL, SERVER }
 
-export class File {
+export class Filename {
     public constructor(public schema: Schema, public filename: string, public title: string) {}
     public stringify(): string { return JSON.stringify({ s: this.schema, f: this.filename, t: this.title }); }
-    static destringify(s: string) { const o = JSON.parse(s); return new File(o.s, o.f, o.t); }
+    static destringify(s: string) { const o = JSON.parse(s); return new Filename(o.s, o.f, o.t); }
+}
+
+abstract class CurrentFile {
+    abstract readonly schema: Schema;
+    abstract recv(change: Data.Change): void;
+    abstract unsavedChanges(): boolean;
+    shutdown() {}
+    messageWS(msg: ArrayBuffer) {}
+    // this should only exist on ServerFile but alas we don't have strong enough type theory
+    cbWS(val: boolean) {}
+}
+
+class LocalFile extends CurrentFile {
+    public readonly schema: Schema = Schema.LOCAL;
+    private saveTimeout: ReturnType<typeof setTimeout> | undefined = undefined;
+    constructor(
+        private readonly data: Data.DataManager,
+        private readonly db: IDBDatabase,
+        public readonly localName: string
+    ) { super(); }
+    private save() {
+        // TODO what happens if a change occurs during the transaction
+        const tr = this.db.transaction(['docs'], 'readwrite');
+        tr.oncomplete = () => { this.saveTimeout = undefined; };
+        tr.objectStore('docs').put(Data.serializeStamp(this.data.listcells()), this.localName);
+    }
+    recv(change: Data.Change) {
+        if (this.saveTimeout === undefined) {
+            this.saveTimeout = setTimeout(() => this.save(), 1000);
+        }
+    }
+    unsavedChanges() { return this.saveTimeout !== undefined; }
+    shutdown() {
+        if (this.saveTimeout !== undefined) {
+            clearTimeout(this.saveTimeout);
+            this.save();
+        }
+    }
+}
+
+class ServerFile extends CurrentFile {
+    public readonly schema: Schema = Schema.SERVER;
+    constructor(
+        private readonly data: Data.DataManager,
+        private readonly ws: WebSocket,
+        public readonly cb: (_: boolean) => void) { super(); }
+    recv(change: Data.Change) {
+        this.ws.send(Data.serializeChanges([change]));
+    }
+    unsavedChanges() { return false; }
+    messageWS(msg: ArrayBuffer) { for (const ch of Data.deserializeChanges(new Uint8Array(msg))) this.data.perform(ch); }
+    cbWS(val: boolean) { this.cb(val); }
 }
 
 export class FileManager {
 
     private readonly available: { [key in Schema]: boolean } = { [Schema.LOCAL]: false, [Schema.SERVER]: false };
     private readonly emoji: { [key in Schema]: string } = { [Schema.LOCAL]: '🏠', [Schema.SERVER]: '🌐' };
-    private pending: [File, boolean] | undefined = undefined;
+    private pending: [Filename, boolean] | undefined = undefined;
 
     private ws: WebSocket | undefined = undefined;
-    private wscb: (_: boolean) => void = ()=>{};
     private db: IDBDatabase | undefined = undefined;
-    private dbto: ReturnType<typeof setTimeout> | undefined = undefined;
 
-    private currentDocument: Schema | undefined = undefined;
-    // this is meaningful exactly when currentDocument is LOCAL (and in that case should always be string)
-    // maybe there is some type theoretic nonsense to be done here,
-    // i really just want a dependent type
-    private localName: string | undefined = undefined;
+    private currentFile: CurrentFile | undefined = undefined;
+    private pendingFile: CurrentFile | undefined = undefined;
 
     public localFiles: Array<[string, string]> = [];
     public serverFiles: Array<[string, string]> = [];
@@ -38,9 +85,9 @@ export class FileManager {
             localStorage.serverOverride || (location.protocol === 'file:' ? 'ws://localhost:4784/' : 'wss://gratility.tck.mn/ws/'),
             localStorage.token ? { m: 'token', token: localStorage.token } : undefined);
         if (location.search) {
-            this.open(File.destringify(atob(location.search.slice(1))));
+            this.open(Filename.destringify(atob(location.search.slice(1))));
         } else if (localStorage.lastfile) {
-            this.open(File.destringify(localStorage.lastfile));
+            this.open(Filename.destringify(localStorage.lastfile));
         }
     }
 
@@ -105,81 +152,65 @@ export class FileManager {
             const json = JSON.parse(msg.data);
             if (json.alert !== undefined) Courier.alert(json.alert);
             if (json.token !== undefined) localStorage.token = json.token;
-            if (json.wscb !== undefined) { this.wscb(json.wscb); this.wscb = ()=>{}; } // TODO same fail consideration as local
             if (json.doclist !== undefined) this.serverFiles = json.doclist.map((x: any) => [x.name, x.title]);
-        } else if (this.currentDocument === Schema.SERVER) {
-            for (const ch of Data.deserializeChanges(new Uint8Array(msg.data))) {
-                this.data.perform(ch);
+            if (json.wscb !== undefined && this.pendingFile?.schema === Schema.SERVER) {
+                // TODO we assume wscb is always false, which it is, lmao
+                this.pendingFile.cbWS(json.wscb);
+                this.revert();
             }
-        } else {
-            this.data.clear();
-            this.data.frozen = false;
+        } else if (this.pendingFile?.schema === Schema.SERVER) {
+            this.pendingFile.cbWS(true);
+            this.finalize();
             Stamp.unsafeWrap(Data.deserializeStamp(new Uint8Array(msg.data))).apply(this.data, 0, 0, true);
-            this.wscb(true);
-            this.wscb = ()=>{};
-            this.currentDocument = Schema.SERVER;
-        }
+        } else this.currentFile?.messageWS(msg.data);
     }
 
     // TODO all of the below should make sure current doc is saved first
 
-    private openLocal(f: File, cb: (_: boolean) => void) {
-        this.data.frozen = true;
-        // TODO check db existence (here and below)
-        // TODO unfreeze when these fail
-        // should it go back to previous document?
-        // should it go to a not-saving-changes state?
-        const req = this.db!.transaction(['docs'], 'readonly').objectStore('docs').get(f.filename);
+    private openLocal(f: Filename, cb: (_: boolean) => void) {
+        if (this.db === undefined) { Courier.alert('failed to connect to indexeddb'); return; }
+        this.pend(new LocalFile(this.data, this.db, f.filename));
+        const req = this.db.transaction(['docs'], 'readonly').objectStore('docs').get(f.filename);
         req.onsuccess = (ev: Event) => {
             const res = (ev.target as IDBRequest).result;
-            this.data.clear();
-            this.data.frozen = false;
+            this.finalize();
             if (res !== undefined) {
                 Stamp.unsafeWrap(Data.deserializeStamp(res)).apply(this.data, 0, 0, true);
             } else {
                 Courier.alert('warning: file is blank');
             }
-            this.currentDocument = Schema.LOCAL;
-            this.localName = f.filename;
             cb(true);
         };
-        req.onerror = () => { Courier.alert('failed to open local file (error)'); cb(false); };
+        req.onerror = () => { Courier.alert('failed to open local file (error)'); this.revert(); cb(false); };
     }
 
-    private newLocal(f: File, cb: (_: boolean) => void) {
-        this.data.frozen = true;
+    private newLocal(f: Filename, cb: (_: boolean) => void) {
+        if (this.db === undefined) { Courier.alert('failed to connect to indexeddb'); return; }
+        const db = this.db;
+        this.pend(new LocalFile(this.data, db, f.filename));
         this.readLocalFiles(() => {
             this.localFiles.push([f.filename, f.title]);
-            const tr = this.db!.transaction(['docs'], 'readwrite');
-            tr.oncomplete = () => {
-                this.data.clear();
-                this.data.frozen = false;
-                this.currentDocument = Schema.LOCAL;
-                this.localName = f.filename;
-                cb(true);
-            };
-            tr.onerror = () => { Courier.alert('failed to create local file (error)'); cb(false); };
-            tr.onabort = () => { Courier.alert('failed to create local file (abort)'); cb(false); };
+            const tr = db.transaction(['docs'], 'readwrite');
+            tr.oncomplete = () => { this.finalize(); cb(true); };
+            tr.onerror = () => { Courier.alert('failed to create local file (error)'); this.revert(); cb(false); };
+            tr.onabort = () => { Courier.alert('failed to create local file (abort)'); this.revert(); cb(false); };
             tr.objectStore('docs').put(this.localFiles, 'files');
         });
     }
 
-    private openRemote(f: File, cb: (_: boolean) => void) {
-        this.data.frozen = true;
-        this.currentDocument = undefined;
-        // TODO check ws existence here and below
-        this.wscb = cb;
-        this.ws?.send(JSON.stringify({ m: 'open', name: f.filename }));
+    private openRemote(f: Filename, cb: (_: boolean) => void) {
+        if (this.ws === undefined) { Courier.alert('failed to connect to ws server'); return; }
+        this.pend(new ServerFile(this.data, this.ws, cb));
+        this.ws.send(JSON.stringify({ m: 'open', name: f.filename }));
     }
 
-    private newRemote(f: File, cb: (_: boolean) => void) {
-        this.data.frozen = true;
-        this.currentDocument = undefined;
-        this.wscb = cb;
-        this.ws?.send(JSON.stringify({ m: 'new', name: f.filename, title: f.title }));
+    private newRemote(f: Filename, cb: (_: boolean) => void) {
+        if (this.ws === undefined) { Courier.alert('failed to connect to ws server'); return; }
+        this.pend(new ServerFile(this.data, this.ws, cb));
+        this.ws.send(JSON.stringify({ m: 'new', name: f.filename, title: f.title }));
     }
 
-    public open(f: File, createNew: boolean = false) {
+    public open(f: Filename, createNew: boolean = false) {
         const docname = this.emoji[f.schema] + ' ' + f.title;
         if (this.available[f.schema]) {
             if (createNew) f.filename = crypto.randomUUID();
@@ -197,6 +228,27 @@ export class FileManager {
         }
     }
 
+    private pend(f: CurrentFile) {
+        this.pendingFile = f;
+    }
+
+    private finalize() {
+        this.currentFile?.shutdown();
+        this.currentFile = this.pendingFile;
+        this.pendingFile = undefined;
+        this.data.clear();
+    }
+
+    private revert() {
+        // TODO do something here
+        // should it go back to previous document?
+        // should it go to a not-saving-changes state?
+    }
+
+    public frozen() {
+        return this.pendingFile !== undefined;
+    }
+
     public onopen(t: Schema) {
         this.available[t] = true;
         if (this.pending !== undefined && this.available[this.pending[0].schema]) {
@@ -209,20 +261,11 @@ export class FileManager {
     }
 
     public recv(change: Data.Change) {
-        if (this.currentDocument === Schema.SERVER) {
-            this.ws?.send(Data.serializeChanges([change]));
-        } else if (this.currentDocument === Schema.LOCAL) {
-            if (this.dbto === undefined) this.dbto = setTimeout(() => {
-                // TODO what happens if a change occurs during the transaction
-                const tr = this.db!.transaction(['docs'], 'readwrite');
-                tr.oncomplete = () => { this.dbto = undefined; };
-                tr.objectStore('docs').put(Data.serializeStamp(this.data.listcells()), this.localName);
-            }, 1000);
-        }
+        this.currentFile?.recv(change);
     }
 
     public unsavedChanges(): boolean {
-        return this.currentDocument === Schema.LOCAL && this.dbto !== undefined;
+        return this.currentFile?.unsavedChanges() ?? false;
     }
 
 }

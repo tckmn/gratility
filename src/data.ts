@@ -770,8 +770,6 @@ export class DataManager {
     private readonly history = new Array<Change>();
     private histpos = 0;
 
-    public frozen = false;
-
     public file: File.FileManager | undefined = undefined;
     public constructor(private image: Image | undefined = undefined) {}
     public connect(fileCont: HTMLElement, serverCont: HTMLElement) {
@@ -779,20 +777,20 @@ export class DataManager {
     }
 
     public add(change: Change) {
-        if (this.frozen) return;
+        if (this.file?.frozen()) return;
         if (this.histpos < this.history.length) this.history.splice(this.histpos, this.history.length);
         this.history.push(change);
         this.undo(false);
     }
 
     public breakLink() {
-        if (this.frozen) return;
+        if (this.file?.frozen()) return;
         // tbh idk why this check fails sometimes but it does
         if (this.histpos-1 >= 0) this.history[this.histpos-1].linked = false;
     }
 
     public undo(isUndo: boolean) {
-        if (this.frozen) return;
+        if (this.file?.frozen()) return;
         do {
             if (isUndo ? (this.histpos <= 0) : (this.histpos >= this.history.length)) return;
             const change = this.history[isUndo ? --this.histpos : this.histpos++];
@@ -803,7 +801,7 @@ export class DataManager {
     }
 
     public perform(change: Change) {
-        if (this.frozen) return;
+        if (this.file?.frozen()) return;
         if (change.pre !== undefined) {
 
             // TODO undefined cases here should never happen
