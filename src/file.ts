@@ -245,6 +245,7 @@ export class FileManager {
 
     private pend(f: CurrentFile): boolean {
         if (this.pendingFile !== undefined) { Courier.alert("there's already a pending file"); return true; }
+        if (this.waiting !== undefined) this.waiting = undefined;
         this.pendingFile = f;
         return false;
     }
