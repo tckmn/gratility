@@ -173,13 +173,13 @@ export class FileManager {
             if (json.token !== undefined) localStorage.token = json.token;
             if (json.doclist !== undefined) this.serverFiles = json.doclist.map((x: any) => [x.name, x.title]);
             if (json.cbfail !== undefined && this.pendingFile?.schema === Schema.SERVER) {
-                this.pendingFile.cbWS(false);
                 this.revert();
+                this.pendingFile.cbWS(false);
             }
         } else if (this.pendingFile?.schema === Schema.SERVER) {
-            this.pendingFile.cbWS(true);
             this.finalize();
             Stamp.unsafeWrap(Data.deserializeStamp(new Uint8Array(msg.data))).apply(this.data, 0, 0, true);
+            this.pendingFile.cbWS(true);
         } else this.currentFile?.messageWS(msg.data);
     }
 
