@@ -15,7 +15,7 @@ abstract class CurrentFile {
     abstract recv(change: Data.Change): void;
     abstract unsavedChanges(): boolean;
     shutdown() {}
-    messageWS(msg: ArrayBuffer) {}
+    message(msg: ArrayBuffer) { for (const ch of Data.deserializeChanges(new Uint8Array(msg))) this.data.perform(ch); }
     // this should only exist on ServerFile but alas we don't have strong enough type theory
     cbWS(val: boolean) {}
 
@@ -27,10 +27,15 @@ class LocalFile extends CurrentFile {
     private saveTimeout: ReturnType<typeof setTimeout> | undefined = undefined;
     private staged: boolean = false;
     private dirty: boolean = false;
+    private readonly channel: BroadcastChannel;
     constructor(
         f: Filename, data: Data.DataManager,
         private readonly db: IDBDatabase
-    ) { super(f, data); }
+    ) {
+        super(f, data);
+        this.channel = new BroadcastChannel(f.filename);
+        this.channel.onmessage = e => this.message(e.data);
+    }
     private save() {
         const tr = this.db.transaction(['docs'], 'readwrite');
         tr.oncomplete = () => {
@@ -44,6 +49,7 @@ class LocalFile extends CurrentFile {
         this.staged = true;
     }
     recv(change: Data.Change) {
+        this.channel.postMessage(Data.serializeChanges([change]));
         if (this.saveTimeout === undefined) {
             this.saveTimeout = setTimeout(() => this.save(), 1000);
         } else {
@@ -52,6 +58,7 @@ class LocalFile extends CurrentFile {
     }
     unsavedChanges() { return this.saveTimeout !== undefined; }
     shutdown() {
+        this.channel.close();
         if (this.saveTimeout !== undefined) {
             clearTimeout(this.saveTimeout);
             this.save();
@@ -70,7 +77,6 @@ class ServerFile extends CurrentFile {
         this.ws.send(Data.serializeChanges([change]));
     }
     unsavedChanges() { return false; }
-    messageWS(msg: ArrayBuffer) { for (const ch of Data.deserializeChanges(new Uint8Array(msg))) this.data.perform(ch); }
     cbWS(val: boolean) { this.cb(val); }
 }
 
@@ -180,7 +186,9 @@ export class FileManager {
             this.finalize();
             Stamp.unsafeWrap(Data.deserializeStamp(new Uint8Array(msg.data))).apply(this.data, 0, 0, true);
             this.pendingFile.cbWS(true);
-        } else this.currentFile?.messageWS(msg.data);
+        } else if (this.currentFile?.schema === Schema.SERVER) {
+            this.currentFile.message(msg.data);
+        }
     }
 
     private openLocal(f: Filename, cb: (_: boolean) => void) {
