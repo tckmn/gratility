@@ -179,13 +179,13 @@ export class FileManager {
             if (json.token !== undefined) localStorage.token = json.token;
             if (json.doclist !== undefined) this.serverFiles = json.doclist.map((x: any) => [x.name, x.title]);
             if (json.cbfail !== undefined && this.pendingFile?.schema === Schema.SERVER) {
-                this.revert();
                 this.pendingFile.cbWS(false);
+                this.revert();
             }
         } else if (this.pendingFile?.schema === Schema.SERVER) {
+            this.pendingFile.cbWS(true);
             this.finalize();
             Stamp.unsafeWrap(Data.deserializeStamp(new Uint8Array(msg.data))).apply(this.data, 0, 0, true);
-            this.pendingFile.cbWS(true);
         } else if (this.currentFile?.schema === Schema.SERVER) {
             this.currentFile.message(msg.data);
         }
@@ -197,15 +197,15 @@ export class FileManager {
         const req = this.db.transaction(['docs'], 'readonly').objectStore('docs').get(f.filename);
         req.onsuccess = (ev: Event) => {
             const res = (ev.target as IDBRequest).result;
+            cb(true);
             this.finalize();
             if (res !== undefined) {
                 Stamp.unsafeWrap(Data.deserializeStamp(res)).apply(this.data, 0, 0, true);
             } else {
                 Courier.alert('warning: file is blank');
             }
-            cb(true);
         };
-        req.onerror = () => { Courier.alert('failed to open local file (error)'); this.revert(); cb(false); };
+        req.onerror = () => { Courier.alert('failed to open local file (error)'); cb(false); this.revert(); };
     }
 
     private newLocal(f: Filename, cb: (_: boolean) => void) {
@@ -215,9 +215,9 @@ export class FileManager {
         this.readLocalFiles(() => {
             this.localFiles.push([f.filename, f.title]);
             const tr = db.transaction(['docs'], 'readwrite');
-            tr.oncomplete = () => { this.finalize(); cb(true); };
-            tr.onerror = () => { Courier.alert('failed to create local file (error)'); this.revert(); cb(false); };
-            tr.onabort = () => { Courier.alert('failed to create local file (abort)'); this.revert(); cb(false); };
+            tr.oncomplete = () => { cb(true); this.finalize(); };
+            tr.onerror = () => { Courier.alert('failed to create local file (error)'); cb(false); this.revert(); };
+            tr.onabort = () => { Courier.alert('failed to create local file (abort)'); cb(false); this.revert(); };
             tr.objectStore('docs').put(this.localFiles, 'files');
         });
     }
