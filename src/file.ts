@@ -163,9 +163,8 @@ export class FileManager {
             if (json.alert !== undefined) Courier.alert(json.alert);
             if (json.token !== undefined) localStorage.token = json.token;
             if (json.doclist !== undefined) this.serverFiles = json.doclist.map((x: any) => [x.name, x.title]);
-            if (json.wscb !== undefined && this.pendingFile?.schema === Schema.SERVER) {
-                // TODO we assume wscb is always false, which it is, lmao
-                this.pendingFile.cbWS(json.wscb);
+            if (json.cbfail !== undefined && this.pendingFile?.schema === Schema.SERVER) {
+                this.pendingFile.cbWS(false);
                 this.revert();
             }
         } else if (this.pendingFile?.schema === Schema.SERVER) {

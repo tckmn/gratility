@@ -152,12 +152,12 @@ export function serve() {
                     }
                 } else if (json.m === 'open') {
                     data = wrangler.get(json.name);
-                    if (data === undefined) ws.send(JSON.stringify({ alert: 'server file does not exist', wscb: false }));
+                    if (data === undefined) ws.send(JSON.stringify({ alert: 'server file does not exist', cbfail: true }));
                     else ws.send(Data.serializeStamp(data[1].listcells()));
                 } else if (json.m === 'new') {
-                    if (authenticated === undefined) ws.send(JSON.stringify({ alert: 'you must be logged in to create a server file', wscb: false }));
-                    else if (!json.title) ws.send(JSON.stringify({ alert: 'please provide a title', wscb: false }));
-                    else if (!json.name || !UUID_REGEX.test(json.name)) ws.send(JSON.stringify({ alert: 'misbehaving client?', wscb: false }));
+                    if (authenticated === undefined) ws.send(JSON.stringify({ alert: 'you must be logged in to create a server file', cbfail: true }));
+                    else if (!json.title) ws.send(JSON.stringify({ alert: 'please provide a title', cbfail: true }));
+                    else if (!json.name || !UUID_REGEX.test(json.name)) ws.send(JSON.stringify({ alert: 'misbehaving client?', cbfail: true }));
                     else {
                         let succeeded = false;
                         try {
@@ -165,8 +165,8 @@ export function serve() {
                             succeeded = true;
                         } catch (e) {
                             // this uuid is untrusted so could collide
-                            if ((e as any).errcode === 2067) ws.send(JSON.stringify({ alert: 'server file uuid already exists??', wscb: false }));
-                            else ws.send(JSON.stringify({ alert: 'something very weird happened', wscb: false }));
+                            if ((e as any).errcode === 2067) ws.send(JSON.stringify({ alert: 'server file uuid already exists??', cbfail: true }));
+                            else ws.send(JSON.stringify({ alert: 'something very weird happened', cbfail: true }));
                         }
 
                         // kinda weird control flow cuz don't want errors here to be caught
