@@ -95,7 +95,8 @@ export class FileManager {
         this.connectDB();
         this.connectWS(
             localStorage.serverOverride || (location.protocol === 'file:' ? 'ws://localhost:4784/' : 'wss://gratility.tck.mn/ws/'),
-            localStorage.token ? { m: 'token', token: localStorage.token } : undefined);
+            localStorage.token ? { m: 'token', token: localStorage.token } : undefined
+        );
         if (location.search) {
             this.open(Filename.destringify(atob(location.search.slice(1))));
         } else if (localStorage.lastfile) {
