@@ -160,7 +160,9 @@ menuevents.set('file-newserver', (manager: MenuManager, menu: Menu) => {
 // ###### FILE SETTINGS MENU ###### //
 
 menuevents.set('filesetting-copylink', (manager: MenuManager, menu: Menu) => {
-    copy(manager.gb.data.file!.getURL());
+    const url = manager.gb.data.file?.getURL();
+    if (url === undefined) Courier.alert("you don't currently have a file open");
+    else copy(url);
 });
 
 

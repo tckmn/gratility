@@ -18,6 +18,8 @@ abstract class CurrentFile {
     messageWS(msg: ArrayBuffer) {}
     // this should only exist on ServerFile but alas we don't have strong enough type theory
     cbWS(val: boolean) {}
+
+    constructor(public readonly f: Filename, protected readonly data: Data.DataManager) {}
 }
 
 class LocalFile extends CurrentFile {
@@ -26,10 +28,9 @@ class LocalFile extends CurrentFile {
     private staged: boolean = false;
     private dirty: boolean = false;
     constructor(
-        private readonly data: Data.DataManager,
-        private readonly db: IDBDatabase,
-        private readonly localName: string
-    ) { super(); }
+        f: Filename, data: Data.DataManager,
+        private readonly db: IDBDatabase
+    ) { super(f, data); }
     private save() {
         const tr = this.db.transaction(['docs'], 'readwrite');
         tr.oncomplete = () => {
@@ -39,7 +40,7 @@ class LocalFile extends CurrentFile {
                 this.saveTimeout = setTimeout(() => this.save(), 1000);
             } else this.saveTimeout = undefined;
         };
-        tr.objectStore('docs').put(Data.serializeStamp(this.data.listcells()), this.localName);
+        tr.objectStore('docs').put(Data.serializeStamp(this.data.listcells()), this.f.filename);
         this.staged = true;
     }
     recv(change: Data.Change) {
@@ -61,10 +62,10 @@ class LocalFile extends CurrentFile {
 class ServerFile extends CurrentFile {
     public readonly schema: Schema = Schema.SERVER;
     constructor(
-        private readonly data: Data.DataManager,
+        f: Filename, data: Data.DataManager,
         private readonly ws: WebSocket,
         private readonly cb: (_: boolean) => void
-    ) { super(); }
+    ) { super(f, data); }
     recv(change: Data.Change) {
         this.ws.send(Data.serializeChanges([change]));
     }
@@ -104,8 +105,14 @@ export class FileManager {
 
     private setText(s: string) { this.fileCont.firstElementChild!.textContent = s; }
     private setSetting(b: boolean) { this.fileCont.classList.toggle('setting', b); }
-    public getURL() { return location.href.split('?')[0] + '?' + btoa(localStorage.lastfile); } // TODO bad
-    public sendWS(msg: any) { if (this.ws === undefined) Courier.alert('not connected to server'); else this.ws?.send(JSON.stringify(msg)); }
+    public getURL(): string | undefined {
+        if (this.currentFile === undefined) return;
+        return location.href.split('?')[0] + '?' + btoa(this.currentFile.f.stringify());
+    }
+    public sendWS(msg: any) {
+        if (this.ws === undefined) Courier.alert('not connected to server');
+        else this.ws.send(JSON.stringify(msg));
+    }
 
     private connectWS(url: string, initmsg: any) {
         this.ws = new WebSocket(url);
@@ -177,7 +184,7 @@ export class FileManager {
 
     private openLocal(f: Filename, cb: (_: boolean) => void) {
         if (this.db === undefined) { Courier.alert('missing indexeddb connection'); return; }
-        if (this.pend(new LocalFile(this.data, this.db, f.filename))) return;
+        if (this.pend(new LocalFile(f, this.data, this.db))) return;
         const req = this.db.transaction(['docs'], 'readonly').objectStore('docs').get(f.filename);
         req.onsuccess = (ev: Event) => {
             const res = (ev.target as IDBRequest).result;
@@ -195,7 +202,7 @@ export class FileManager {
     private newLocal(f: Filename, cb: (_: boolean) => void) {
         if (this.db === undefined) { Courier.alert('missing indexeddb connection'); return; }
         const db = this.db;
-        if (this.pend(new LocalFile(this.data, db, f.filename))) return;
+        if (this.pend(new LocalFile(f, this.data, db))) return;
         this.readLocalFiles(() => {
             this.localFiles.push([f.filename, f.title]);
             const tr = db.transaction(['docs'], 'readwrite');
@@ -208,13 +215,13 @@ export class FileManager {
 
     private openRemote(f: Filename, cb: (_: boolean) => void) {
         if (this.ws === undefined) { Courier.alert('missing ws server connection'); return; }
-        if (this.pend(new ServerFile(this.data, this.ws, cb))) return;
+        if (this.pend(new ServerFile(f, this.data, this.ws, cb))) return;
         this.ws.send(JSON.stringify({ m: 'open', name: f.filename }));
     }
 
     private newRemote(f: Filename, cb: (_: boolean) => void) {
         if (this.ws === undefined) { Courier.alert('missing ws server connection'); return; }
-        if (this.pend(new ServerFile(this.data, this.ws, cb))) return;
+        if (this.pend(new ServerFile(f, this.data, this.ws, cb))) return;
         this.ws.send(JSON.stringify({ m: 'new', name: f.filename, title: f.title }));
     }
 
