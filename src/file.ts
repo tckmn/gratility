@@ -23,20 +23,30 @@ abstract class CurrentFile {
 class LocalFile extends CurrentFile {
     public readonly schema: Schema = Schema.LOCAL;
     private saveTimeout: ReturnType<typeof setTimeout> | undefined = undefined;
+    private staged: boolean = false;
+    private dirty: boolean = false;
     constructor(
         private readonly data: Data.DataManager,
         private readonly db: IDBDatabase,
         public readonly localName: string
     ) { super(); }
     private save() {
-        // TODO what happens if a change occurs during the transaction
         const tr = this.db.transaction(['docs'], 'readwrite');
-        tr.oncomplete = () => { this.saveTimeout = undefined; };
+        tr.oncomplete = () => {
+            this.staged = false;
+            if (this.dirty) {
+                this.dirty = false;
+                this.saveTimeout = setTimeout(() => this.save(), 1000);
+            } else this.saveTimeout = undefined;
+        };
         tr.objectStore('docs').put(Data.serializeStamp(this.data.listcells()), this.localName);
+        this.staged = true;
     }
     recv(change: Data.Change) {
         if (this.saveTimeout === undefined) {
             this.saveTimeout = setTimeout(() => this.save(), 1000);
+        } else {
+            if (this.staged) this.dirty = true;
         }
     }
     unsavedChanges() { return this.saveTimeout !== undefined; }
@@ -165,11 +175,9 @@ export class FileManager {
         } else this.currentFile?.messageWS(msg.data);
     }
 
-    // TODO all of the below should make sure current doc is saved first
-
     private openLocal(f: Filename, cb: (_: boolean) => void) {
-        if (this.db === undefined) { Courier.alert('failed to connect to indexeddb'); return; }
-        this.pend(new LocalFile(this.data, this.db, f.filename));
+        if (this.db === undefined) { Courier.alert('missing indexeddb connection'); return; }
+        if (this.pend(new LocalFile(this.data, this.db, f.filename))) return;
         const req = this.db.transaction(['docs'], 'readonly').objectStore('docs').get(f.filename);
         req.onsuccess = (ev: Event) => {
             const res = (ev.target as IDBRequest).result;
@@ -185,9 +193,9 @@ export class FileManager {
     }
 
     private newLocal(f: Filename, cb: (_: boolean) => void) {
-        if (this.db === undefined) { Courier.alert('failed to connect to indexeddb'); return; }
+        if (this.db === undefined) { Courier.alert('missing indexeddb connection'); return; }
         const db = this.db;
-        this.pend(new LocalFile(this.data, db, f.filename));
+        if (this.pend(new LocalFile(this.data, db, f.filename))) return;
         this.readLocalFiles(() => {
             this.localFiles.push([f.filename, f.title]);
             const tr = db.transaction(['docs'], 'readwrite');
@@ -199,14 +207,14 @@ export class FileManager {
     }
 
     private openRemote(f: Filename, cb: (_: boolean) => void) {
-        if (this.ws === undefined) { Courier.alert('failed to connect to ws server'); return; }
-        this.pend(new ServerFile(this.data, this.ws, cb));
+        if (this.ws === undefined) { Courier.alert('missing ws server connection'); return; }
+        if (this.pend(new ServerFile(this.data, this.ws, cb))) return;
         this.ws.send(JSON.stringify({ m: 'open', name: f.filename }));
     }
 
     private newRemote(f: Filename, cb: (_: boolean) => void) {
-        if (this.ws === undefined) { Courier.alert('failed to connect to ws server'); return; }
-        this.pend(new ServerFile(this.data, this.ws, cb));
+        if (this.ws === undefined) { Courier.alert('missing ws server connection'); return; }
+        if (this.pend(new ServerFile(this.data, this.ws, cb))) return;
         this.ws.send(JSON.stringify({ m: 'new', name: f.filename, title: f.title }));
     }
 
@@ -228,8 +236,10 @@ export class FileManager {
         }
     }
 
-    private pend(f: CurrentFile) {
+    private pend(f: CurrentFile): boolean {
+        if (this.pendingFile !== undefined) { Courier.alert("there's already a pending file"); return true; }
         this.pendingFile = f;
+        return false;
     }
 
     private finalize() {
