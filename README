@@ -10,8 +10,9 @@ command line version:
   ./gratility --help
 
 server:
-  mkdir serverdata
-  echo 1234 > serverdata/port
+  mkdir -p serverdata/files
+  echo 4784 > serverdata/port
+  echo y > serverdata/register
   ./gratility serve
 
 gratility as a library (bin/gratility-lib.js):
