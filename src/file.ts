@@ -78,7 +78,7 @@ export class FileManager {
 
     private readonly available: { [key in Schema]: boolean } = { [Schema.LOCAL]: false, [Schema.SERVER]: false };
     private readonly emoji: { [key in Schema]: string } = { [Schema.LOCAL]: '🏠', [Schema.SERVER]: '🌐' };
-    private pending: [Filename, boolean] | undefined = undefined;
+    private waiting: [Filename, boolean] | undefined = undefined;
 
     private ws: WebSocket | undefined = undefined;
     private db: IDBDatabase | undefined = undefined;
@@ -239,7 +239,7 @@ export class FileManager {
                 if (success) localStorage.lastfile = f.stringify();
             });
         } else {
-            this.pending = [f, createNew];
+            this.waiting = [f, createNew];
         }
     }
 
@@ -268,8 +268,9 @@ export class FileManager {
 
     public onopen(t: Schema) {
         this.available[t] = true;
-        if (this.pending !== undefined && this.available[this.pending[0].schema]) {
-            this.open(this.pending[0], this.pending[1]);
+        if (this.waiting !== undefined && this.available[this.waiting[0].schema]) {
+            this.open(this.waiting[0], this.waiting[1]);
+            this.waiting = undefined;
         }
     }
 
